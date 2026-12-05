@@ -1,0 +1,110 @@
+@font-face{
+  font-family:'UFN Orbitron';src:url('assets/fonts/Orbitron.ttf') format('truetype');
+  font-weight:400 900;font-display:swap;
+}
+@font-face{
+  font-family:'UFN Rajdhani';src:url('assets/fonts/Rajdhani-SemiBold.ttf') format('truetype');
+  font-weight:600;font-display:swap;
+}
+@font-face{
+  font-family:'UFN Roboto Mono';src:url('assets/fonts/RobotoMono-SemiBold.ttf') format('truetype');
+  font-weight:600;font-display:swap;
+}
+.crt-terminal #ending{
+  --debrief-heading:'UFN Orbitron',Arial,sans-serif;
+  --debrief-copy:'UFN Rajdhani',Arial,sans-serif;
+  --debrief-mono:'UFN Roboto Mono',Consolas,monospace;
+}
+.crt-terminal #ending .ending-card{
+  display:grid;
+  grid-template-rows:auto minmax(0,1fr) auto;
+  max-height:100%;
+}
+#endingTitle:focus{outline:none}
+.crt-terminal #ending .ending-layout{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.ending-detail{display:grid;grid-template-rows:minmax(0,1fr) auto;min-width:0;min-height:0}
+.crt-terminal #ending[data-outcome=lost] .ending-image{background:#060a0c}
+.crt-terminal #ending[data-outcome=lost] #endingArtwork{object-fit:contain;object-position:center}
+.crt-terminal #ending :is(.ending-report,.recruitment-copy){padding-inline:clamp(10px,1.7vw,22px)}
+.crt-terminal #ending .ending-report h1{font-family:var(--debrief-heading);letter-spacing:0;font-weight:800}
+.crt-terminal #ending :is(.ending-header,.ending-art figcaption,.ending-stats,.mission-timing){font-family:var(--debrief-mono);font-weight:600}
+.crt-terminal #ending :is(#endingBody,.command-receipt){font-family:var(--debrief-copy);font-weight:600}
+.ending-header-actions{display:flex;align-items:center;gap:10px}
+.ending-header #endingReportDetails{display:none}
+.ending-actions{
+  position:relative;display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;
+  padding:8px clamp(10px,2vw,22px);background:var(--report-base);border-top:1px solid var(--report-line);
+}
+.crt-terminal .ending-actions :is(.primary,.secondary){
+  margin:0;min-height:38px;padding:6px 12px;font:600 12px/1.2 var(--debrief-mono);
+}
+.crt-terminal #ending .ending-actions #endingRestart{
+  background:transparent;color:var(--report-accent);border-color:var(--report-line);
+}
+.crt-terminal #ending .ending-actions #endingRestart:hover{background:var(--report-bar)}
+.crt-terminal #ending .ending-actions #shareMyResult{color:#101b12;background:var(--report-accent);border-color:var(--report-accent)}
+.crt-terminal #ending .ending-actions #shareMyResult:hover{filter:brightness(1.12)}
+.ending-actions #shareMyResult:disabled{cursor:wait;opacity:.7}
+.share-card-feedback{
+  position:absolute;z-index:1;inset:auto 9px 100%;margin:0;padding:5px 7px;
+  border:1px solid var(--report-line);background:var(--report-bar);font-size:11px;color:var(--report-accent);
+}
+.share-card-feedback:empty{display:none}
+
+.mission-recruitment{
+  --recruit-gold:#d8ad61;
+  --recruit-ink:#101b2b;
+  overflow:hidden;
+  border-top:3px solid var(--recruit-gold);background:#101f34;
+  color:#e2e9f4;
+}
+.recruitment-art{
+  border-right:1px solid #987841;
+  background:linear-gradient(0deg,#080f2155,transparent 65%),url('assets/ufn-missions.webp') 28% 60%/cover no-repeat;
+}
+.recruitment-copy{min-width:0;padding-block:clamp(9px,1.45vw,17px)}
+.mission-recruitment .eyebrow{color:var(--recruit-gold);font:600 10px/1.1 var(--debrief-mono);letter-spacing:.09em}
+.mission-recruitment h2{margin:3px 0;color:#f3cf80;font:700 clamp(15px,1.9vw,25px)/1.15 var(--debrief-heading)}
+.crt-terminal .ending-card .mission-recruitment p{margin:0;font:600 clamp(12px,1.25vw,16px)/1.2 var(--debrief-copy);color:inherit}
+.recruitment-links{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.recruitment-links a{
+  display:inline-flex;align-items:center;min-height:36px;padding:5px 10px;
+  border:1px solid var(--recruit-gold);color:#f3cf80;background:#162841;
+  font:600 14px/1.2 var(--debrief-copy);text-decoration:none;
+}
+.recruitment-links a:first-child{color:var(--recruit-ink);background:var(--recruit-gold)}
+.recruitment-links a:hover{border-color:#f7dd9f;color:var(--recruit-ink);background:#f7dd9f}
+.recruitment-links a:focus-visible{outline:2px solid #ffdfa0;outline-offset:2px}
+
+@media(min-height:546px){
+  .crt-terminal #ending[data-outcome=lost] .ending-report h1{font-size:clamp(23px,2.8vw,46px)}
+}
+@media(orientation:landscape) and (max-height:545px){
+  .crt-terminal #ending .ending-report{display:flex;flex-direction:column}
+  .ending-report :is(#endingBody,.command-receipt,.mission-timing){display:none}
+  .crt-terminal #ending .ending-stats{margin-top:0;padding:0}
+  .ending-header{padding-block:5px}
+  .ending-header #endingReportDetails{
+    display:inline-flex;align-items:center;min-height:28px;margin:0;padding:3px 6px;
+    color:inherit;border-color:var(--report-line);font:inherit;letter-spacing:0;
+  }
+  .ending-actions{padding-block:5px}
+  .crt-terminal .ending-actions :is(.primary,.secondary){min-height:33px;font-size:11px}
+  .recruitment-links a{min-height:33px;font-size:12px}
+  .recruitment-copy{padding-block:7px}
+  .recruitment-links{margin-top:5px}
+}
+@media(max-width:680px){
+  .crt-terminal #ending .ending-layout{grid-template-columns:minmax(0,.82fr) minmax(0,1fr)}
+  .recruitment-art{background-position:25% 58%}
+  .ending-actions{gap:6px;padding-inline:7px}
+  .crt-terminal .ending-actions :is(.primary,.secondary){padding-inline:8px}
+}
+@media(orientation:landscape) and (max-height:385px){
+  .ending-header{padding-block:3px}
+  .crt-terminal #ending .ending-report h1{font-size:clamp(16px,4.6vh,18px)}
+  .ending-stats dt{font-size:8px}
+  .ending-stats dd{font-size:15px}
+  .mission-recruitment .eyebrow{display:none}
+  .crt-terminal .ending-card .mission-recruitment p{font-size:11px}
+}

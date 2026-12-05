@@ -1,0 +1,69 @@
+.inspection-art{position:relative;margin:8px 0 18px;border:1px solid #688295;background:#071b2a;overflow:hidden;box-shadow:0 14px 30px #0006}
+.inspection-art img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
+.inspection-art figcaption{position:absolute;left:8px;bottom:8px;padding:5px 8px;background:#061723dc;border:1px solid #78939a88;color:#d9e4e4;font:700 10px/1.2 Consolas,monospace;letter-spacing:.04em}
+.sector-mark{position:absolute;z-index:1;min-width:42px;padding:2px 5px;text-align:center;border:1px solid #b59c60;background:#10272c;color:#ffe8a5;box-shadow:0 0 12px #5bdfcf88;font:800 clamp(12px,2.6vw,17px)/1.2 Consolas,monospace}
+.sector-mark.north{left:50%;top:9%;transform:translateX(-50%)}.sector-mark.south{left:50%;top:78%;transform:translateX(-50%)}.sector-mark.west{left:17%;top:42%}.sector-mark.east{right:17%;top:42%}
+.inventory-items .inventory-group button{min-height:38px}
+.inventory-items .inventory-group button{display:flex;align-items:center;gap:9px}
+.inventory-items .inventory-group button span{display:block;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left}
+.inventory-items .inventory-group button.spent{border-color:#497568;color:#b8d7cb}
+.item-thumb{width:42px;height:29px;object-fit:cover;flex:none;border:1px solid #849498}
+.artifact-card{position:relative;margin:9px 0 18px;padding:19px 21px 16px;border:1px solid #7d8d85;background:linear-gradient(135deg,#243a42,#142c39 70%,#0e2230);box-shadow:inset 0 0 0 4px #0d223080,0 12px 24px #0006}
+.artifact-card:before{content:'';position:absolute;right:0;top:0;border-top:20px solid #718585;border-left:20px solid transparent;opacity:.55}
+.artifact-card header{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #6d888a;padding-bottom:9px;color:#a9c8c8;font:700 11px/1.3 Consolas,monospace;letter-spacing:.06em}
+.artifact-card header strong{color:#f1d08c;text-align:right}.artifact-card h3{font:700 25px/1.1 'Barlow Condensed',Impact,sans-serif;color:#f2dfb5;letter-spacing:.02em;margin:17px 0 12px}
+.panel-body .artifact-copy p{color:#d5e0df;font-size:15px;line-height:1.72;margin:0 0 13px}.artifact-card footer{border-top:1px solid #668187;padding-top:10px;color:#9ab6b6;font:700 11px/1.4 Consolas,monospace}
+.artifact-card.paper,.artifact-card.maintenance,.artifact-card.manual{background:linear-gradient(125deg,#383b35,#2a3437 70%,#1b2d35);border-color:#a48a61}.artifact-card.paper header,.artifact-card.maintenance header,.artifact-card.manual header{border-color:#9d8c70}.artifact-card.paper h3,.artifact-card.maintenance h3,.artifact-card.manual h3{color:#f4dfa8}
+.artifact-card.blueprint{background:linear-gradient(135deg,#17394d,#0c293e);border-color:#6995ab}.artifact-card.blueprint:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent 98%,#77a9bd1c 99%),linear-gradient(0deg,transparent 98%,#77a9bd1c 99%);background-size:25px 25px;pointer-events:none}
+.artifact-card.transmission{background:linear-gradient(150deg,#0e343c,#0b222f);border-color:#60a9a4}.artifact-card.receipt{background:linear-gradient(135deg,#3f3b30,#2a3437);border-style:dashed;border-color:#b59c6c}.artifact-card.plate{border-color:#c3a265;box-shadow:inset 0 0 0 4px #4c482d,0 12px 24px #0006}
+.artifact-code{display:inline-block;padding:2px 6px;border:1px solid #90d0bc;color:#d1f6d9;background:#0d3d3d;font:800 18px Consolas,monospace;letter-spacing:.15em}
+@media(max-width:520px){.inspection-art figcaption{font-size:8px}.sector-mark{min-width:32px;font-size:11px}.sector-mark.west{left:15%}.sector-mark.east{right:15%}.artifact-card{padding:15px}.artifact-card header{font-size:10px}.artifact-card h3{font-size:22px}}
+
+.gripper-help{color:#bdd0db;font-size:.82rem;line-height:1.5}
+.saved-notice{padding:8px 10px;border-left:3px solid #7addb0;background:#123831;color:#baf0d4;font-size:.82rem;line-height:1.5}
+.saved-notice:empty,.feedback:empty{display:none}
+.panel-saved{margin:12px 16px 0}
+.route-node.sealed{color:#9aafbc}
+.room.room-engineering .hotspot.sweep{left:36%;top:31%}
+@media (pointer:fine){
+  [data-cursor="inspect"]{--drone-cursor:url("assets/cursors/inspect.png") 4 4}
+  [data-cursor="badge"]{--drone-cursor:url("assets/cursors/badge.png") 4 4}
+  [data-cursor="cell"]{--drone-cursor:url("assets/cursors/cell.png") 4 4}
+  [data-cursor="lens"]{--drone-cursor:url("assets/cursors/lens.png") 4 4}
+  [data-cursor="overrideKey"]{--drone-cursor:url("assets/cursors/key.png") 4 4}
+  [data-cursor]:not([data-cursor=""]) [data-object],
+  #nextRoom[data-cursor]:not([data-cursor=""]){cursor:var(--drone-cursor),pointer}
+  [data-object] > *{cursor:inherit}
+}
+
+/* The physical original and the plain evidence transcript use the same clue text. */
+.document-original.paper,.document-original.sticky,.document-original.maintenance,.document-original.manual,.document-original.receipt,.document-original.plate{
+  color:#262521;
+  background:#e5d0a3 url("assets/documents/paper.webp") center/100% 100%;
+  border-color:#8e7854;
+  box-shadow:1px 5px 2px #0005,0 15px 20px #0007;
+}
+.document-original.paper{border-radius:1px 8px 5px 2px;border-bottom:3px dashed #aa9369}
+.document-original.sticky{width:min(100%,410px);margin-inline:auto;background:#f2d57a url("assets/documents/sticky.webp") center/100% 100%;border-top:12px solid #b58d32}
+.document-original.maintenance{border-left:8px solid #b89d6a}
+.document-original.manual{background:#e9e6d8 url("assets/documents/official.webp") center/100% 100%;border:4px double #687189}
+.document-original.receipt{width:min(100%,390px);margin-inline:auto;border:0;border-bottom:4px dotted #857454;background-color:#f5e9ca}
+.document-original.plate{background:#c7a76b url("assets/documents/metal.webp") center/100% 100%;border:4px ridge #af8846}
+.document-original:is(.paper,.sticky,.maintenance,.manual,.receipt,.plate)::before{display:none}
+.document-original:is(.paper,.sticky,.maintenance,.manual,.receipt,.plate) :is(h3,header,header strong,footer,.artifact-copy p){
+  color:inherit;
+  border-color:#584b4260;
+}
+.document-original:is(.paper,.maintenance,.sticky) .artifact-copy p{font-family:Georgia,serif;font-size:16px}
+.document-original.sticky h3{font-family:'Segoe Print',Georgia,serif;font-size:18px}
+.document-original.manual header{align-items:center;color:#233857}
+.document-original.manual header span{margin-right:auto}
+.document-emblem{width:32px;height:32px;object-fit:contain}
+.document-original.manual h3{color:#263d5c}
+.document-original.receipt :is(h3,.artifact-copy p){font-family:Consolas,monospace}
+.document-original.plate .artifact-copy strong{font-family:Consolas,monospace;letter-spacing:.05em}
+.evidence-transcript h3{margin:8px 0 12px}
+.evidence-transcript .transcript-source{font-size:11px;color:#a9c1cc}
+.evidence-transcript .artifact-code{padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:bold}
+
+.terminal-copy h1 em{font-size:.75em;letter-spacing:-.025em}
