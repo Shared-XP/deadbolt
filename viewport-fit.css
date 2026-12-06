@@ -34,6 +34,13 @@
 .receive-frame--compact .crt-plot--drone .crt-map{height:100%;max-height:none}
 .receive-frame--compact .briefing-view-toggle{display:none;margin:0}
 .receive-frame--compact .crt-status-row,.receive-frame--compact .crt-status-cell{min-width:0}
+.receive-frame--compact .crt-command .login-form label{
+  max-inline-size:13ch;color:var(--crt-bright);font-size:12px;line-height:1.2;letter-spacing:0;
+}
+.receive-frame--compact #callsign{
+  width:100%;min-height:34px;border-color:#65986b;background:#10241a;
+}
+.receive-frame--compact #callsign::placeholder{color:var(--crt-dim);opacity:1}
 .receive-frame--compact .crt-command .login-form button{white-space:normal}
 
 @media(min-width:620px) and (max-width:1050px){
@@ -61,6 +68,9 @@
   .receive-frame--compact .crt-command .login-form{grid-template-columns:auto minmax(0,1fr) minmax(94px,max-content)}
   .receive-frame--compact .crt-command .login-form button{grid-column:auto;max-width:min(42vw,215px);min-height:32px;padding:4px 6px}
   .receive-frame--compact .mission-loading{margin-top:3px}
+}
+@media(max-width:480px) and (max-height:535px){
+  .receive-frame--compact .crt-command .login-form button{max-width:34vw}
 }
 
 .crt-terminal .shell:has(.compact-console:not(.hidden)){

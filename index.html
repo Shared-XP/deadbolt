@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="operations.css?v=exits-1">
   <link rel="stylesheet" href="terminal-shell.css?v=mission-tools-1">
   <link rel="stylesheet" href="camera-targets.css?v=label-fit-1">
-  <link rel="stylesheet" href="viewport-fit.css?v=camera-frame-1">
+  <link rel="stylesheet" href="viewport-fit.css?v=briefing-name-1">
   <link rel="stylesheet" href="deadbolt-preamble.css?v=opening-fit-1">
   <link rel="stylesheet" href="deadbolt-ending.css?v=direct-save-1">
 </head>
@@ -145,8 +145,8 @@
           </section>
           <section class="crt-status-cell crt-command" aria-label="Operator commands">
             <form id="loginForm" class="login-form">
-              <label for="callsign">CALLSIGN</label>
-              <input id="callsign" name="callsign" maxlength="18" value="UFN-OPERATOR" autocomplete="nickname">
+              <label for="callsign">Your name or callsign</label>
+              <input id="callsign" name="callsign" maxlength="18" placeholder="Optional" autocomplete="nickname" aria-description="Optional. Shown on your mission results and share card.">
               <button class="primary" type="submit" id="beginMission">Close briefing &amp; begin mission</button>
             </form>
             <div class="mission-loading" id="missionLoading" hidden>
