@@ -1,16 +1,17 @@
 .crt-terminal .preamble{
-  position:fixed;z-index:40;inset:0;display:grid;place-items:center;
-  padding:clamp(10px,4vh,56px) clamp(16px,6vw,90px);overflow:hidden;background:#030805;color:#bbf3ac;
+  position:fixed;z-index:40;inset:0 0 auto;block-size:100dvh;display:grid;place-items:center;
+  padding:clamp(6px,4dvh,56px) clamp(12px,6vw,90px);overflow:hidden;background:#030805;color:#bbf3ac;
+  -webkit-text-size-adjust:100%;text-size-adjust:100%;
 }
 .preamble:focus{outline:none}
-.preamble-copy{position:relative;display:grid;gap:clamp(12px,4vh,42px);width:min(100%,1200px);z-index:1}
+.preamble-copy{position:relative;display:grid;gap:clamp(5px,3dvh,42px);width:min(100%,1200px);z-index:1}
 .preamble-copy::after{
   content:'';position:absolute;inset:0;pointer-events:none;
   background:repeating-linear-gradient(0deg,transparent 0 3px,#03100832 3px 4px);
 }
 .preamble-copy p{
-  min-block-size:2.16em;margin:0;
-  font:900 clamp(18px,min(5.1vw,7vh),63px)/1.08 'UFN Orbitron','Segoe UI',sans-serif;
+  margin:0;
+  font:900 min(4.8vw,6.5dvh,63px)/1.08 'UFN Orbitron','Segoe UI',sans-serif;
   letter-spacing:.015em;text-wrap:balance;
   text-shadow:0 0 11px #80ed6c4d;
 }
