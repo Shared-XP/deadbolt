@@ -10,6 +10,11 @@
   letter-spacing:.015em;text-wrap:balance;
 }
 .preamble-copy p.typing::after{content:'▍';margin-inline-start:.12em;color:#d8ad61}
+.preamble-copy p:last-child,.preamble-copy p:last-child.typing::after{color:#ff8c76}
+.preamble[data-phase=reveal] .preamble-copy p:last-child{
+  text-shadow:0 0 16px #ff513971;
+  animation:story-reveal .65s ease-out;
+}
 .preamble::before{
   content:'';position:absolute;inset:0;pointer-events:none;opacity:.36;
   background:radial-gradient(ellipse at center,#4b301f 0,transparent 63%);
@@ -21,6 +26,10 @@
   from{clip-path:inset(47% 0 47% 0);filter:brightness(.55)}
   to{clip-path:inset(0);filter:brightness(1)}
 }
+@keyframes story-reveal{
+  from{text-shadow:0 0 24px #ff5139dd}
+  to{text-shadow:0 0 16px #ff513971}
+}
 @media(prefers-reduced-motion:reduce){
-  .preamble[data-phase=entering]{animation:none}
+  .preamble[data-phase=entering],.preamble[data-phase=reveal] .preamble-copy p:last-child{animation:none}
 }

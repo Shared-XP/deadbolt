@@ -1446,7 +1446,7 @@ $('endingReportDetails').addEventListener('click',()=>{
 });
 $('saveShareCard').addEventListener('click',()=>{
   if(preparedShareCard?.mission!==state||!preparedShareCard.file)return;
-  DeadboltShare.saveCard(preparedShareCard.file);
+  DeadboltShare.saveCard(preparedShareCard.file.full);
   shareNotice('PNG download started. Attach it in Discord.',true);
 });
 $('shareMyResult').addEventListener('click',async()=>{

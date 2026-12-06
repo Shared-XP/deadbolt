@@ -19,8 +19,13 @@ const DeadboltPreamble=(()=>{
         DeadboltAudio.cue('storyKey');
         await wait(155);
       }
-      await wait(1350);
       paragraph.classList.remove('typing');
+      const finalLine=paragraph===paragraphs.at(-1);
+      if(finalLine){
+        screen.dataset.phase='reveal';
+        DeadboltAudio.cue('storyReveal');
+      }
+      await wait(finalLine?2000:1350);
     }
     screen.dataset.phase='static';
     staticBurst(reduced);

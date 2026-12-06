@@ -1,6 +1,7 @@
 /* Draw the downloadable mission report using the game's own artwork. */
 const DeadboltShare=(()=>{
   const size=1080;
+  const shareSize=810;
   const heading='"UFN Orbitron", Arial, sans-serif';
   const data='"UFN Rajdhani", Arial, sans-serif';
   const mono='"UFN Roboto Mono", Consolas, monospace';
@@ -20,6 +21,12 @@ const DeadboltShare=(()=>{
     const sourceHeight=height/scale;
     context.drawImage(image,(image.naturalWidth-sourceWidth)/2,(image.naturalHeight-sourceHeight)*.44,
       sourceWidth,sourceHeight,x,y,width,height);
+  }
+
+  async function pngFile(canvas,name){
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+    if(!blob)throw new Error('Share card export failed');
+    return new File([blob],name,{type:'image/png'});
   }
 
   async function createCard({won,callsign,elapsed,remaining,artwork}){
@@ -104,11 +111,15 @@ const DeadboltShare=(()=>{
     context.textAlign='right';
     text('A UFN SPACE ADVENTURE',1026,995,dim,`600 19px ${mono}`);
 
-    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
-    if(!blob)throw new Error('Share card export failed');
     const filenameCallsign=callsign.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
     const name=`operation-deadbolt${filenameCallsign?`-${filenameCallsign}`:''}-${won?'escaped':'shuttle-lost'}.png`;
-    return new File([blob],name,{type:'image/png'});
+    const shareCanvas=document.createElement('canvas');
+    shareCanvas.width=shareCanvas.height=shareSize;
+    const shareContext=shareCanvas.getContext('2d');
+    shareContext.imageSmoothingQuality='high';
+    shareContext.drawImage(canvas,0,0,shareSize,shareSize);
+    const [full,medium]=await Promise.all([pngFile(canvas,name),pngFile(shareCanvas,name)]);
+    return {full,medium};
   }
 
   function saveCard(file){
@@ -123,8 +134,8 @@ const DeadboltShare=(()=>{
     setTimeout(()=>URL.revokeObjectURL(url),30000);
   }
 
-  async function shareCard(file){
-    const files=[file];
+  async function shareCard({full,medium}){
+    const files=[medium];
     if(typeof navigator.share==='function'&&navigator.canShare?.({files})){
       try{
         await navigator.share({title:'Operation Deadbolt',files});
@@ -133,7 +144,7 @@ const DeadboltShare=(()=>{
         if(error.name==='AbortError')return 'cancelled';
       }
     }
-    saveCard(file);
+    saveCard(full);
     return 'saved';
   }
 

@@ -7,6 +7,7 @@ const DeadboltAudio=(()=>{
   const voices={
     storyOpen:[{from:73,to:43,duration:1.25,gain:.19,type:'triangle'},{noise:true,frequency:390,duration:.55,gain:.11,low:true}],
     storyKey:[{noise:true,frequency:1300,duration:.033,gain:.038}],
+    storyReveal:[{from:108,to:45,duration:.7,gain:.22,type:'triangle'},{noise:true,frequency:325,duration:.2,gain:.09,low:true}],
     connect:[{from:340,to:540,duration:.12,gain:.13},{from:760,to:910,duration:.13,gain:.11,delay:.10}],
     inspect:[{from:510,to:370,duration:.075,gain:.06}],
     grab:[{from:170,to:260,duration:.12,gain:.12},{noise:true,frequency:1800,duration:.075,gain:.06,delay:.04}],
