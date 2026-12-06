@@ -1,0 +1,26 @@
+.crt-terminal .preamble{
+  position:fixed;z-index:40;inset:0;display:grid;place-items:center;
+  padding:clamp(10px,4vh,56px) clamp(16px,6vw,90px);overflow:hidden;background:#050507;color:#f2e8d5;
+}
+.preamble:focus{outline:none}
+.preamble-copy{display:grid;gap:clamp(12px,4vh,42px);width:min(100%,1200px);z-index:1}
+.preamble-copy p{
+  min-block-size:2.16em;margin:0;
+  font:900 clamp(18px,min(5.1vw,7vh),63px)/1.08 'UFN Orbitron','Segoe UI',sans-serif;
+  letter-spacing:.015em;text-wrap:balance;
+}
+.preamble-copy p.typing::after{content:'▍';margin-inline-start:.12em;color:#d8ad61}
+.preamble::before{
+  content:'';position:absolute;inset:0;pointer-events:none;opacity:.36;
+  background:radial-gradient(ellipse at center,#4b301f 0,transparent 63%);
+}
+.preamble[data-phase=entering]{animation:story-aperture .54s cubic-bezier(.15,.85,.25,1) both}
+.preamble-static{display:none;position:absolute;z-index:2;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.preamble[data-phase=static] .preamble-static{display:block}
+@keyframes story-aperture{
+  from{clip-path:inset(47% 0 47% 0);filter:brightness(.55)}
+  to{clip-path:inset(0);filter:brightness(1)}
+}
+@media(prefers-reduced-motion:reduce){
+  .preamble[data-phase=entering]{animation:none}
+}

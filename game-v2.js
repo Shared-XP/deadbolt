@@ -70,8 +70,8 @@ const restored = () => checklist.every(([key])=>state[key]);
 function show(screen){
   if(screen!=='game')resetCameraTransfer();
   if(screen==='intro')displayedCamera=null;
-  for(const id of ['intro','briefing','game','battle','ending'])$(id).classList.toggle('hidden',id!==screen);
-  $('restartBtn').hidden=screen==='intro'||screen==='briefing'||screen==='ending';
+  for(const id of ['intro','preamble','briefing','game','battle','ending'])$(id).classList.toggle('hidden',id!==screen);
+  $('restartBtn').hidden=screen==='intro'||screen==='preamble'||screen==='briefing'||screen==='ending';
   $('topBar').inert=screen==='briefing';
   if(screen!=='briefing')DeadboltBriefing.reveal();
   DeadboltAudio.screen(screen);
@@ -170,15 +170,19 @@ const missionEndings={
     frame:'FINAL EXTERIOR FRAME',sender:'EMERGENCY RECORD',message:'Scuttle triggered. Shuttle departure unconfirmed. R-7 “Bucket” uplink lost.',retry:'Retry mission'
   }
 };
+function shareNotice(text='',save=false){
+  $('shareCardFeedback').textContent=text;
+  $('saveShareCard').hidden=!save;
+  $('shareCardOptions').hidden=!text;
+}
 let preparedShareCard;
 function prepareShareCard(){
   const mission=state;
   const card={mission,file:null};
   preparedShareCard=card;
   const button=$('shareMyResult');
-  const message=$('shareCardFeedback');
   button.disabled=true;
-  message.textContent='';
+  shareNotice();
   // Have the PNG ready before a click so the native share call keeps user activation.
   DeadboltShare.createCard({
     won:mission.ended==='won',callsign:mission.operator,
@@ -186,7 +190,7 @@ function prepareShareCard(){
     remaining:elapsedLabel(mission.deadline-mission.finishedAt),
     artwork:missionEndings[mission.ended].image
   }).then(file=>{card.file=file;}).catch(()=>{
-    if(state===mission)message.textContent='Couldn’t prepare the share card. Try again.';
+    if(state===mission)shareNotice('Couldn’t prepare the share card. Try again.');
   }).finally(()=>{
     if(state===mission)button.disabled=false;
   });
@@ -247,7 +251,7 @@ const itemInfo = {
   sweep:{label:'Sweep record',kind:'clue',body:'The duty officer recorded one clear sweep before the static.'},
   cipherWheel:{label:'Cipher wheel',kind:'clue',body:'The physical wheel still shows its signal-team setting.'},
   cartridge:{label:'Signal cartridge',kind:'cargo',body:'A cracked cartridge recovered from the communications array. The casing hides a second layer of data contacts.',action:'open-cartridge',actionLabel:'Pry open casing'},
-  relayKey:{label:'Relay key',kind:'clue',body:'A brass contact key records the coloured router leads.'},
+  relayKey:{label:'Relay key',kind:'clue',body:'A paper routing slip records the coloured router leads.'},
   packet:{label:'Intercepted packet',kind:'clue',body:'A damaged data strip repeats six encoded letters.'},
   decodedPacket:{label:'Decoded Ghost warning',kind:'clue',body:'A late warning survived the signal fire.'},
   iffManual:{label:'IFF manual',kind:'clue',body:'A training addendum explains copied headers and emergency authorization.'},
@@ -267,7 +271,7 @@ const artifacts={
   beacon:{type:'plate',file:'OPS / BEACON 1',title:'A channel from the previous watch',body:'<p>A brass plate remains bolted to the transmitter housing. Its service engraving says that the clear relay watch ended on channel 279. Beneath the plate, fresh scratches around the tuning wheel suggest someone had to reset it after the station went dark.</p>',footer:'Transmitter faceplate · Last clear watch'},
   sweep:{type:'paper',file:'DEF / 02-16',title:'Three bearings before the static',body:'<p>The duty officer caught one clean pass before the tracking glass filled with noise. The pen line begins at the western arc, climbs to north, then crosses to the eastern sector. No figures were written here; the sector chart in operations was meant to supply them.</p>',footer:'Defense duty copy · Pinned beside the engineering junction'},
   cipherWheel:{type:'maintenance',file:'OPS / CIPHER WHEEL',title:'Wheel setting left by the signal team',body:'<p>The outer ring was loosened during the evacuation, but the first three alignment marks survived: A faces D, B faces E, and C faces F. The signal team always advanced ordinary letters into the transmitted message. A reader on this side of the station would have to turn the relationship backwards.</p>',footer:'Etched on the decoder console'},
-  relayKey:{type:'blueprint',file:'SIG / ROUTE KEY',title:'Four coloured leads, five possible nodes',body:'<p>A tiny brass contact key fell out of the cartridge. Its reverse carries the router technician’s shorthand: the amber lead was pinned to E, the blue to C, the white to A, and the red to D. The key says nothing about which colour to send first; that order belonged to the cold-start crew.</p>',footer:'Recovered from the open signal cartridge'},
+  relayKey:{type:'blueprint',file:'SIG / ROUTE KEY',title:'Four coloured leads, five possible nodes',body:'<p>A folded routing slip fell out of the cartridge. It carries the router technician’s shorthand: the amber lead was pinned to E, the blue to C, the white to A, and the red to D. The key says nothing about which colour to send first; that order belonged to the cold-start crew.</p>',footer:'Recovered from the open signal cartridge'},
   packet:{type:'transmission',file:'INBOUND / PARTIAL',title:'The message trapped inside the cartridge',body:'<p>Most of the packet was burned away as the array failed. Between broken sync marks, six letters repeat without variation: <span class="artifact-code">JKRVWV</span>. The envelope is marked “local wheel encoding”; the physical wheel still hangs beside the decoder.</p>',footer:'Recovered data strip · Source transponder unreliable'},
   decodedPacket:{type:'transmission',file:'INBOUND / DECODED',title:'A warning sent too late',body:'<p>The six letters resolve to GHOSTS. The rest of the strip is badly damaged, but one full sentence survives: “They are wearing our transponder headers. Do not clear a craft by its callsign. The handshake will betray the copy.”</p><p>A final burst of static swallowed the sender’s name.</p>',footer:'Decoder output · Identity unverified'},
   iffManual:{type:'manual',file:'DEF / IFF 8',title:'Copied headers and genuine handshakes',body:'<p>Training example: when a handshake begins 4 and 3, its final check digit should be 7. Add the first two digits and keep only the ones place; the third must match. A mismatch means the header has been copied, however familiar the callsign looks.</p><p>For emergency battery release, write the two hostile contact suffixes in order of increasing bearing. The grid reads that four-digit line as one authorization.</p>',footer:'UFN recognition manual · Emergency addendum'},
@@ -438,12 +442,14 @@ function examineItem(key,recovered=[],focusSelection=false){
   const action=item.action&&!opened?`<button data-act="${item.action}">${item.actionLabel}</button>`:'';
   const used=itemUsed(key);
   const use=item.usable&&!used?`<button type="button" class="item-use-action" data-act="equip-item" data-value="${key}">${state.heldItem===key?'Remove from gripper':'Use item with drone gripper'}</button>`:'';
-  const body=key==='cartridge'&&state.relayKey?'The casing is open. A brass relay key and folded intercepted packet were recovered and logged.':key==='lens'&&state.chartRevealed?'The polarising lens is fitted to the drone camera. It exposed the sector chart markings.':key==='cell'&&state.cellInstalled?'The cell is installed at the engineering power junction.':key==='overrideKey'&&state.overrideApplied?'The key is inserted in the shuttle cradle.':item.body;
+  const body=key==='cartridge'&&state.relayKey?'The casing is open. Two paper slips were recovered and saved to Clues.':key==='lens'&&state.chartRevealed?'The polarising lens is fitted to the drone camera. It exposed the sector chart markings.':key==='cell'&&state.cellInstalled?'The cell is installed at the engineering power junction.':key==='overrideKey'&&state.overrideApplied?'The key is inserted in the shuttle cradle.':item.body;
   const evidence=item.kind==='clue';
   inventoryKind=item.kind;
   librarySelection[inventoryKind]=key;
   renderInventory();
-  const contents=key==='tag'?tagPreview():evidence?transcript(key)||`<p>${body}</p>`:`${inventoryPreview(key)}<p>${body}</p>`;
+  const slips=key==='cartridge'&&recovered.length?
+    '<div class="cartridge-recovery"><strong>Two paper slips recovered · Saved to Clues</strong><div><button type="button" class="small-action" data-item="relayKey">Read Relay key</button><button type="button" class="small-action" data-item="packet">Read Intercepted packet</button></div></div>':'';
+  const contents=key==='tag'?tagPreview():evidence?transcript(key)||`<p>${body}</p>`:`${slips}${inventoryPreview(key)}<p>${body}</p>`;
   setPanel('R-7 “BUCKET” / FIELD LOG',evidence?'Clues':'Inventory',
     `<div class="library-item-heading"><h3 class="library-item-title" id="libraryItemTitle" tabindex="-1">${itemLabel(key)}</h3>${use}</div>${contents}${recovered.filter(clue=>key!=='tag'||clue!=='strip').map(artifact).join('')}${action}${use?'<p class="gripper-help">Load the item, then select an object in the room to try it there.</p>':''}`,'item');
   if(!evidence)bindInventoryViewer(key);
@@ -489,7 +495,7 @@ function renderChecklist(){
   $('checklist').innerHTML=entries;
   if(panel.open&&panel.dataset.view==='status')$('statusChecklist').innerHTML=entries;
 }
-function render(){if(!state.started||state.ended)return;tick();const index=Math.max(0,rooms.findIndex(room=>room.id===state.room&&roomAvailable(room)));const current=rooms[index];state.room=current.id;$('roomDeck').textContent=current.deck.split(' / ')[0];$('roomName').textContent=current.name;$('roomDescription').textContent=current.description;$('roomIndex').textContent=`${String(index+1).padStart(2,'0')} / ${String(rooms.length).padStart(2,'0')}`;$('room').className=`room room-${current.id}`;$('room').setAttribute('aria-label',current.name);renderCamera(current);renderRoute(index);$('hotspots').innerHTML=current.objects.map(renderHotspot).join('');$('stationStatus').textContent=restored()?'RESTORED':state.power?'PARTIAL POWER':'OFFLINE';renderThreat();$('operatorName').textContent=state.operator;$('eventLine').textContent=state.message;$('objectiveText').textContent=restored()?state.overrideApplied?'Set the four launch ports and use the manual launch relay.':'Return to the shuttle bay and fit the mechanical override key to the shuttle cradle.':state.armed?'Run the defense encounter to protect the shuttle corridor.':state.iff?'Arm the defense grid.':state.sensors?'Verify the sensor contacts and prepare the defense grid.':!state.badge?'Select a marker in the camera feed to inspect it with Bucket.':'Search station records and restore the drone-accessible systems.';renderChecklist();renderInventory();}
+function render(){if(!state.started||state.ended)return;tick();const index=Math.max(0,rooms.findIndex(room=>room.id===state.room&&roomAvailable(room)));const current=rooms[index];state.room=current.id;$('defenseQuickAccess').hidden=current.id!=='defense';$('roomDeck').textContent=current.deck.split(' / ')[0];$('roomName').textContent=current.name;$('roomDescription').textContent=current.description;$('roomIndex').textContent=`${String(index+1).padStart(2,'0')} / ${String(rooms.length).padStart(2,'0')}`;$('room').className=`room room-${current.id}`;$('room').setAttribute('aria-label',current.name);renderCamera(current);renderRoute(index);$('hotspots').innerHTML=current.objects.map(renderHotspot).join('');$('stationStatus').textContent=restored()?'RESTORED':state.power?'PARTIAL POWER':'OFFLINE';renderThreat();$('operatorName').textContent=state.operator;$('eventLine').textContent=state.message;$('objectiveText').textContent=restored()?state.overrideApplied?'Set the four launch ports and use the manual launch relay.':'Return to the shuttle bay and fit the mechanical override key to the shuttle cradle.':state.armed?'Run the defense encounter to protect the shuttle corridor.':state.iff?'Arm the defense grid.':state.sensors?'Verify the sensor contacts and prepare the defense grid.':!state.badge?'Select a marker in the camera feed to inspect it with Bucket.':'Search station records and restore the drone-accessible systems.';renderChecklist();renderInventory();}
 function renderRoute(index){
   const exits=cameraExits[rooms[index].id];
   for(const side of ['left','right']){
@@ -540,10 +546,10 @@ function stopCameraSnow(){
   cameraSnowFrame=0;
   DeadboltAudio.cameraStatic(false);
 }
-function startCameraSnow(reducedMotion){
+function startCameraSnow(reducedMotion,canvasId='cameraSnow'){
   stopCameraSnow();
   DeadboltAudio.cameraStatic(true);
-  const canvas=$('cameraSnow');
+  const canvas=$(canvasId);
   const context=canvas.getContext('2d',{alpha:false});
   if(!context)return;
   const {width,height}=canvas;
@@ -987,7 +993,7 @@ function act(name,value,index){
   if(name==='take-locker'&&state.lockerUnlocked&&!state.cell){state.cell=true;state.tag=true;state.lens=true;record('cell','tag','lens');updateAfter('locker','Drone cargo: power cell, sealed tag, and polarising lens.');return;}
   if(name==='turn-service-tag'&&state.tag&&!state.strip){state.strip=true;record('strip');status('Bucket copied the writing on the back of the service tag.');render();examineItem('tag',['strip']);return;}
   if(name==='read-service-tag'&&state.strip){examineItem('strip',[],true);return;}
-  if(name==='open-cartridge'&&state.cartridge&&!state.relayKey){state.relayKey=true;record('relayKey','packet');status('The cartridge yielded a relay key and encrypted packet.');render();examineItem('cartridge',['relayKey','packet']);return;}
+  if(name==='open-cartridge'&&state.cartridge&&!state.relayKey){state.relayKey=true;record('relayKey','packet');status('Two slips recovered and saved to Clues: Relay key and Intercepted packet.');render();examineItem('cartridge',['relayKey','packet']);return;}
   if(name==='clear-sequence'){state.sequence=[];recordCheckpoints();openObject(state.room==='engineering'?'reactor':'relay');return;}
   if(name==='breaker'&&state.cellInstalled&&state.strip&&!state.power){const answer=['C','A','B','D'];state.sequence.push(value);if(state.sequence[state.sequence.length-1]!==answer[state.sequence.length-1]){state.sequence=[];recordCheckpoints();openObject('reactor');feedback('Cold-start breakers reset. Recheck the colour order and schematic.','error');return;}if(state.sequence.length===answer.length){state.sequence=[];state.power=true;record('powerSeal');updateAfter('reactor','Main power restored. The Operations hatch control is ready.');return;}recordCheckpoints();openObject('reactor');return;}
   if(name==='rotate-pipe'&&state.power&&!state.coolant){const tile=Number(index);if(Number.isInteger(tile)&&tile>=0&&tile<9){state.pipes[tile]=(state.pipes[tile]+1)%4;recordCheckpoints();openObject('coolant');}return;}
@@ -1360,14 +1366,22 @@ function receiveBriefing(){
   }
   updateMissionLoad();
 }
-$('openBriefing').addEventListener('click',()=>{
+function openCommandBriefing(){
   show('briefing');
   $('briefingTitle').focus?.({preventScroll:true});
   receiveBriefing();
   const cameraImages=[rooms[0].art,...rooms.slice(1).map(room=>room.art),...Object.values(roomGates).map(gate=>gate.art)];
   if(rooms[1].art.includes('engineering-baked'))cameraImages.push('assets/engineering-baked-powered.webp','assets/engineering-baked-opening.webp');
   DeadboltPreload.start(cameraImages,progress=>{missionLoad=progress;updateMissionLoad();});
+}
+$('openBriefing').addEventListener('click',()=>{
+  if(!$('preamble').classList.contains('hidden'))return;
+  show('preamble');
+  DeadboltAudio.unlock();
+  DeadboltAudio.primeBriefing();
+  DeadboltPreamble.play($('preamble'),reduced=>startCameraSnow(reduced,'preambleSnow'),openCommandBriefing);
 });
+
 $('replayBriefing').addEventListener('click',receiveBriefing);
 $('revealBriefing').addEventListener('click',()=>DeadboltBriefing.showText());
 function toggleSound(){
@@ -1413,6 +1427,7 @@ $('libraryTabs').addEventListener('keydown',event=>{
   event.preventDefault();
   openInventory(event.key==='Home'||(event.key!=='End'&&inventoryKind==='cargo')?'clue':'cargo',true);
 });
+$('defenseQuickAccess').addEventListener('click',()=>openObject('defense'));
 $('toggleLabels').addEventListener('click',()=>{
   const enabled=$('room').dataset.labels!=='all';
   $('room').dataset.labels=enabled?'all':'';
@@ -1429,19 +1444,25 @@ $('endingReportDetails').addEventListener('click',()=>{
     for(const [node,parent,next] of positions)parent.insertBefore(node,next);
   },{once:true});
 });
+$('saveShareCard').addEventListener('click',()=>{
+  if(preparedShareCard?.mission!==state||!preparedShareCard.file)return;
+  DeadboltShare.saveCard(preparedShareCard.file);
+  shareNotice('PNG download started. Attach it in Discord.',true);
+});
 $('shareMyResult').addEventListener('click',async()=>{
   const mission=state;
   if(!mission.ended)return;
   if(preparedShareCard?.mission!==mission||!preparedShareCard.file){prepareShareCard();return;}
   const button=$('shareMyResult');
-  const message=$('shareCardFeedback');
   button.disabled=true;
-  message.textContent='';
+  shareNotice();
   try{
     const action=await DeadboltShare.shareCard(preparedShareCard.file);
-    if(state===mission&&action==='saved')message.textContent='Download started.';
+    if(state===mission&&action==='saved')shareNotice('Download started.');
+    if(state===mission&&action==='shared')shareNotice('If Discord didn’t receive it, save the PNG and attach it there.',true);
+    if(state===mission&&action==='cancelled')shareNotice('Save the PNG to attach it in Discord.',true);
   }catch{
-    if(state===mission)message.textContent='Couldn’t share the result. Try again.';
+    if(state===mission)shareNotice('Couldn’t share the result. You can save the PNG.',true);
   }finally{
     if(state===mission)button.disabled=false;
   }

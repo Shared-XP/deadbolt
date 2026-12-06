@@ -14,9 +14,10 @@
   <link rel="stylesheet" href="items.css?v=receiver-1">
   <link rel="stylesheet" href="operations.css?v=exits-1">
   <link rel="stylesheet" href="terminal-shell.css?v=mission-tools-1">
-  <link rel="stylesheet" href="camera-targets.css?v=mission-tools-1">
+  <link rel="stylesheet" href="camera-targets.css?v=story-1">
   <link rel="stylesheet" href="viewport-fit.css?v=mission-tools-1">
-  <link rel="stylesheet" href="deadbolt-ending.css?v=ufn-recruitment-1">
+  <link rel="stylesheet" href="deadbolt-preamble.css?v=story-1">
+  <link rel="stylesheet" href="deadbolt-ending.css?v=story-1">
 </head>
 <body class="crt-terminal">
   <div class="noise" aria-hidden="true"></div>
@@ -33,7 +34,7 @@
           <p class="eyebrow gold">MISSION FILE / N-7</p>
           <h1>Operation <em>Deadbolt</em></h1>
           <p>A 60-minute space adventure set in the world of the UFN. You’re locked inside a shuttle aboard UFN Deadbolt, a derelict security station.</p>
-          <button type="button" id="openBriefing" class="primary">Open Command transmission</button>
+          <button type="button" id="openBriefing" class="primary">Start operation</button>
         </div>
         <figure class="cover-monitor" aria-label="Bucket’s camera preview of the Shuttle Bay">
           <div class="cover-camera" aria-hidden="true"></div>
@@ -41,6 +42,16 @@
           <figcaption class="camera-bar"><span>R-7 “BUCKET” / CAMERA PREVIEW</span><span>SHUTTLE BAY</span></figcaption>
         </figure>
       </div>
+    </section>
+
+    <section id="preamble" class="screen preamble hidden" tabindex="-1" aria-label="Story preamble">
+      <div class="preamble-copy">
+        <p data-story="YOU WERE TASKED WITH EXPLORING UFN DEADBOLT..."></p>
+        <p data-story="TO FIND OUT WHY IT WAS BROADCASTING A DISTRESS SIGNAL..."></p>
+        <p data-story="YOU FOUND NOTHING, SO YOU BOARDED THE SHUTTLE TO LEAVE..."></p>
+        <p data-story="AND THAT’S WHEN YOUR LUCK CHANGED..."></p>
+      </div>
+      <canvas id="preambleSnow" class="preamble-static" width="320" height="180" aria-hidden="true"></canvas>
     </section>
 
     <section id="briefing" class="receive-screen screen hidden" aria-labelledby="briefingTitle">
@@ -185,7 +196,7 @@
       <div class="game-grid">
         <div class="main-column">
           <div class="camera-console">
-            <div class="camera-bar"><div class="camera-location"><h2 id="roomName">Shuttle Bay</h2><span id="roomDeck">DECK 03</span></div><div class="camera-tools"><span class="camera-feed-name">R-7 “BUCKET” / CAMERA FEED</span><span id="roomIndex" class="camera-index" aria-hidden="true">01 / 04</span><button id="toggleLabels" type="button" aria-pressed="false" aria-controls="hotspots">Labels</button><span class="crt-link" id="cameraLink">LIVE</span></div></div>
+            <div class="camera-bar"><div class="camera-location"><h2 id="roomName">Shuttle Bay</h2><span id="roomDeck">DECK 03</span></div><div class="camera-tools"><span class="camera-feed-name">R-7 “BUCKET” / CAMERA FEED</span><span id="roomIndex" class="camera-index" aria-hidden="true">01 / 04</span><button id="toggleLabels" type="button" aria-pressed="false" aria-controls="hotspots">Labels</button><button id="defenseQuickAccess" class="secondary" type="button" hidden>Defense Grid</button><span class="crt-link" id="cameraLink">LIVE</span></div></div>
             <div class="room room-bay" id="room" aria-label="Shuttle bay" aria-describedby="roomDescription">
               <p class="recovery-announcement" id="roomDescription">You are locked inside the shuttle. R-7 has reached the bay.</p>
               <div class="room-art" id="roomArt" aria-hidden="true"></div>
@@ -251,7 +262,10 @@
               <details class="mission-timing" id="missionTiming" hidden><summary>Mission checkpoint times</summary><dl id="missionSplits"></dl></details>
             </div>
             <div class="ending-actions">
-              <p id="shareCardFeedback" class="share-card-feedback" role="status"></p>
+              <div id="shareCardOptions" class="share-card-feedback" hidden>
+                <p id="shareCardFeedback" role="status"></p>
+                <button id="saveShareCard" class="secondary" type="button" hidden>Save PNG</button>
+              </div>
               <button id="endingRestart" class="secondary" type="button"></button>
               <button id="shareMyResult" class="primary" type="button" disabled>Share My Result</button>
             </div>
@@ -309,11 +323,12 @@
     </div>
   </dialog>
   <script src="briefing-cues.js?v=crew-take-1" defer></script>
+  <script src="deadbolt-preamble.js?v=story-1" defer></script>
   <script src="deadbolt-briefing.js?v=fit-screen-1" defer></script>
-  <script src="deadbolt-audio.js?v=mission-tools-1" defer></script>
+  <script src="deadbolt-audio.js?v=story-1" defer></script>
   <script src="attack-drone.js?v=ufn-name-1" defer></script>
   <script src="mission-preload.js?v=inventory-models-1" defer></script>
-  <script src="deadbolt-share.js?v=share-result-1" defer></script>
-  <script src="game-v2.js?v=share-result-1" defer></script>
+  <script src="deadbolt-share.js?v=story-1" defer></script>
+  <script src="game-v2.js?v=story-1" defer></script>
 </body>
 </html>

@@ -97,7 +97,8 @@
 .room-defense .returnHatch{--x:.799;--y:.401;--w:.135;--h:.359}
 .room-defense .iffManual{--x:.081;--y:.538;--w:.052}
 .room-defense .iff{--x:.192;--y:.459;--w:.086;--h:.123}
-.room-defense .defense{--x:.928;--y:.500;--w:.13;--h:.145}
+.room-defense .defense{--x:.908;--y:.500;--w:.095;--h:.145}
+.crt-terminal .room-defense #hotspots .defense{z-index:5}
 .room-defense .launchProtocol{--x:.893;--y:.645;--w:.057}
 
 @media(max-width:720px){
@@ -208,3 +209,8 @@
   .camera-feed-name,.camera-index{display:none}
 }
 @media(max-width:849px){.compact-console .sidebar :is(.mission-tools,.camera-event){grid-column:1/-1}}
+
+#defenseQuickAccess{margin:0;min-height:30px;padding:4px 6px;white-space:nowrap}
+#defenseQuickAccess[hidden]{display:none}
+.cartridge-recovery{padding:8px 10px;margin:0 0 9px;border:1px solid var(--crt-line);background:var(--crt-raised);color:var(--crt-bright)}
+.cartridge-recovery div{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}

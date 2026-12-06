@@ -137,5 +137,5 @@ const DeadboltShare=(()=>{
     return 'saved';
   }
 
-  return {createCard,shareCard};
+  return {createCard,shareCard,saveCard};
 })();
