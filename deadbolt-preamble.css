@@ -18,6 +18,7 @@
 .preamble-copy p::before{content:attr(data-story);visibility:hidden}
 .preamble-copy p.typing .story-text::after{content:'▍';position:absolute;margin-inline-start:.1em;color:#bbf3ac}
 .preamble-copy p:last-child,.preamble-copy p:last-child.typing .story-text::after{color:#ff8c76;text-shadow:0 0 11px #ff51394b}
+.story-beat{animation:story-beat 1s steps(1,end) 3}
 .preamble[data-phase=reveal] .preamble-copy p:last-child{
   text-shadow:0 0 16px #ff513971;
   animation:story-reveal .65s ease-out;
@@ -32,6 +33,12 @@
   content:'';position:absolute;left:50%;top:50%;width:94%;height:2px;pointer-events:none;
   background:#ffdc96;box-shadow:0 0 24px 4px #c88b49;
   animation:story-collapse 1.35s cubic-bezier(.55,.06,.8,.28) both;
+}
+.preamble[data-phase=booting] .preamble-copy{visibility:hidden}
+.preamble[data-phase=booting]::after{
+  content:'';position:absolute;pointer-events:none;inset:0 0 auto;height:20%;
+  background:linear-gradient(transparent,#34694655 90%,#a2ee9bb0 98%,transparent);
+  animation:story-scan .76s ease-out both;
 }
 .preamble-static{display:none;position:absolute;z-index:2;inset:0;width:100%;height:100%;image-rendering:pixelated}
 .preamble[data-phase=static] .preamble-static{display:block}
@@ -50,7 +57,15 @@
   from{text-shadow:0 0 24px #ff5139dd}
   to{text-shadow:0 0 16px #ff513971}
 }
+@keyframes story-scan{
+  from{transform:translateY(-100%);opacity:.9}
+  to{transform:translateY(500%);opacity:0}
+}
+@keyframes story-beat{
+  0%,100%{opacity:1}
+  45%{opacity:.18}
+}
 @media(prefers-reduced-motion:reduce){
-  .preamble[data-phase=entering]::before,.preamble[data-phase=reveal] .preamble-copy p:last-child{animation:none}
-  .preamble[data-phase=entering]::after{display:none}
+  .preamble[data-phase=entering]::before,.preamble[data-phase=reveal] .preamble-copy p:last-child,.story-beat{animation:none}
+  .preamble:is([data-phase=entering],[data-phase=booting])::after{display:none}
 }

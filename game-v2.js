@@ -550,6 +550,7 @@ function startCameraSnow(reducedMotion,canvasId='cameraSnow'){
   stopCameraSnow();
   DeadboltAudio.cameraStatic(true);
   const canvas=$(canvasId);
+  const green=canvas.dataset.tint==='green';
   const context=canvas.getContext('2d',{alpha:false});
   if(!context)return;
   const {width,height}=canvas;
@@ -567,9 +568,9 @@ function startCameraSnow(reducedMotion,canvasId='cameraSnow'){
         for(let x=0;x<width;x++,i+=4){
           const noise=Math.random()*255;
           const value=reducedMotion?31+noise*.36:noise+bias;
-          pixels[i]=value;
-          pixels[i+1]=value+3;
-          pixels[i+2]=value;
+          pixels[i]=green?value*.42:value;
+          pixels[i+1]=green?value:value+3;
+          pixels[i+2]=green?value*.57:value;
           pixels[i+3]=255;
         }
       }
