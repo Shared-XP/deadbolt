@@ -5,8 +5,8 @@ const DeadboltAudio=(()=>{
   let context,master,noiseBuffer,radio,music,ambience,cameraNoise;
   let scene='intro';
   const voices={
-    storyOpen:[{from:73,to:43,duration:1.25,gain:.19,type:'triangle'},{noise:true,frequency:390,duration:.55,gain:.11,low:true}],
-    storyKey:[{noise:true,frequency:1300,duration:.033,gain:.038}],
+    storyOpen:[{from:112,to:44,duration:1.39,gain:.24,type:'triangle'},{noise:true,frequency:450,duration:.61,gain:.16,low:true}],
+    storyKey:[{noise:true,frequency:2100,duration:.042,gain:.13},{from:420,to:190,duration:.025,gain:.041,type:'triangle'}],
     storyReveal:[{from:108,to:45,duration:.7,gain:.22,type:'triangle'},{noise:true,frequency:325,duration:.2,gain:.09,low:true}],
     connect:[{from:340,to:540,duration:.12,gain:.13},{from:760,to:910,duration:.13,gain:.11,delay:.10}],
     inspect:[{from:510,to:370,duration:.075,gain:.06}],
@@ -40,7 +40,7 @@ const DeadboltAudio=(()=>{
       const buffer=noiseBuffer.getChannelData(0);
       for(let i=0;i<buffer.length;i++)buffer[i]=Math.random()*2-1;
     }
-    if(context.state==='suspended')context.resume().catch(()=>{});
+    if(context.state!=='running'&&context.state!=='closed')return context.resume().catch(()=>{});
   }
   function cue(name){
     if(muted||!context||context.state!=='running'||!voices[name])return;

@@ -6,26 +6,32 @@ const DeadboltPreamble=(()=>{
     const paragraphs=[...screen.querySelectorAll('[data-story]')];
     const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
     screen.dataset.phase='entering';
-    for(const paragraph of paragraphs)paragraph.textContent='';
+    for(const paragraph of paragraphs){
+      const text=document.createElement('span');
+      text.className='story-text';
+      paragraph.replaceChildren(text);
+    }
     screen.focus({preventScroll:true});
-    DeadboltAudio.cue('storyOpen');
-    await wait(reduced?80:540);
+    Promise.resolve(DeadboltAudio.unlock()).then(()=>{
+      if(screen.dataset.phase==='entering')DeadboltAudio.cue('storyOpen');
+    });
+    await wait(reduced?650:1800);
     screen.dataset.phase='typing';
     for(const paragraph of paragraphs){
-      const words=paragraph.dataset.story.split(' ');
+      const finalLine=paragraph===paragraphs.at(-1);
+      const text=paragraph.firstElementChild;
       paragraph.classList.add('typing');
-      for(const word of words){
-        paragraph.textContent+=(paragraph.textContent?' ':'')+word;
+      for(const character of paragraph.dataset.story){
+        text.textContent+=character;
         DeadboltAudio.cue('storyKey');
-        await wait(155);
+        await wait(character==='.'?165:finalLine?88:64);
       }
       paragraph.classList.remove('typing');
-      const finalLine=paragraph===paragraphs.at(-1);
       if(finalLine){
         screen.dataset.phase='reveal';
         DeadboltAudio.cue('storyReveal');
       }
-      await wait(finalLine?2000:1350);
+      await wait(finalLine?2850:2050);
     }
     screen.dataset.phase='static';
     staticBurst(reduced);

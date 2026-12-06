@@ -1362,8 +1362,14 @@ function receiveBriefing(){
   if(track){
     radioListeners=new AbortController();
     const received=()=>{briefingReceived=true;updateMissionLoad();};
-    for(const event of ['ended','error'])track.addEventListener(event,received,{once:true,signal:radioListeners.signal});
-  }
+    const replay=$('replayBriefing');
+    track.addEventListener('ended',received,{once:true,signal:radioListeners.signal});
+    track.addEventListener('playing',()=>{replay.textContent='Replay transmission';},{once:true,signal:radioListeners.signal});
+    track.addEventListener('error',()=>{
+      replay.textContent='Play transmission';
+      received();
+    },{once:true,signal:radioListeners.signal});
+  }else $('replayBriefing').textContent='Play transmission';
   updateMissionLoad();
 }
 function openCommandBriefing(){
@@ -1382,7 +1388,10 @@ $('openBriefing').addEventListener('click',()=>{
   DeadboltPreamble.play($('preamble'),reduced=>startCameraSnow(reduced,'preambleSnow'),openCommandBriefing);
 });
 
-$('replayBriefing').addEventListener('click',receiveBriefing);
+$('replayBriefing').addEventListener('click',()=>{
+  if(DeadboltAudio.isMuted())toggleSound();
+  receiveBriefing();
+});
 $('revealBriefing').addEventListener('click',()=>DeadboltBriefing.showText());
 function toggleSound(){
   if(DeadboltAudio.toggle(state.battle?.status==='active')){
