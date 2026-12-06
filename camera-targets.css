@@ -1,30 +1,29 @@
-/* Coordinates are fractions of the original camera image, before viewport cropping. */
+/* The artwork and controls share a single frame sized to the source image. */
 .crt-terminal .cover-camera{background-image:url('assets/shuttle-bay-model-locked.webp')}
 .crt-terminal #viewportAdvice .advice-image{background-image:linear-gradient(0deg,#07110cd0,transparent 65%),url('assets/shuttle-bay-model-locked.webp')}
 .crt-terminal .room{
-  --camera-ratio:1.77778;
-  --camera-left:.5;
-  --camera-top:.5;
+  --camera-ratio:calc(1672 / 941);
+  container-type:size;
+  background:#050e0a;
 }
-.crt-terminal .room-bay{--camera-top:.61}
+.crt-terminal .room-operations{--camera-ratio:calc(1670 / 942)}
 .crt-terminal .room-defense{--camera-ratio:2}
-.crt-terminal[data-engineering-model=baked] .room-engineering{--camera-top:.43}
-.crt-terminal .camera-console .room .room-art{
-  background-position:calc(var(--camera-left) * 100%) calc(var(--camera-top) * 100%);
+.crt-terminal[data-engineering-model=baked] .room-engineering{--camera-ratio:calc(1280 / 720)}
+.camera-picture{
+  position:absolute;inset:0;margin:auto;
+  width:min(100cqw,calc(100cqh * var(--camera-ratio)));
+  height:min(100cqh,calc(100cqw / var(--camera-ratio)));
 }
+.crt-terminal .camera-picture .room-art{background:center / 100% 100% no-repeat}
 #hotspots{position:absolute;inset:0;container-type:size;pointer-events:none}
 .crt-terminal .room #hotspots .hotspot{
-  --camera-width:max(100cqw,calc(100cqh * var(--camera-ratio)));
-  --camera-height:max(100cqh,calc(100cqw / var(--camera-ratio)));
-  --image-left:calc((100cqw - var(--camera-width)) * var(--camera-left));
-  --image-top:calc((100cqh - var(--camera-height)) * var(--camera-top));
   --pip:#bfdfaf;
-  left:clamp(18px,calc(var(--image-left) + var(--camera-width) * var(--x)),calc(100% - 18px));
-  top:clamp(17px,calc(var(--image-top) + var(--camera-height) * var(--y)),calc(100% - 17px));
+  left:calc(100% * var(--x));
+  top:calc(100% * var(--y));
   right:auto;bottom:auto;
-  width:max(42px,calc(var(--camera-width) * var(--w,.05)));
-  height:max(42px,calc(var(--camera-height) * var(--h,.075)));
-  min-height:42px;max-width:none;
+  width:max(min(42px,12cqw),calc(100% * var(--w,.05)));
+  height:max(min(42px,14cqh),calc(100% * var(--h,.075)));
+  min-height:0;max-width:none;
   translate:-50% -50%;transform:none;pointer-events:auto;overflow:visible;
   display:grid;place-items:center;padding:0;gap:0;
   border:0;border-radius:6px;background:transparent;backdrop-filter:none;box-shadow:none;
@@ -39,7 +38,7 @@
   translate:-50% -50%;border:1px solid var(--pip);border-radius:50%;
   background:#07130fcd;box-shadow:0 0 0 1px #060e09aa;pointer-events:none;
 }
-.crt-terminal .room #hotspots .has-prop::after{left:calc(50% + 10px);right:auto;top:calc(50% - 9px)}
+.crt-terminal .room #hotspots .has-prop::after{left:calc(50% + min(10px,12%));right:auto;top:calc(50% - min(9px,24%))}
 .crt-terminal .room #hotspots .hotspot:is(:hover,:focus-visible,.gripper-match)::after{
   background:var(--pip);box-shadow:0 0 7px var(--pip);
 }

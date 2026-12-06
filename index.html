@@ -14,8 +14,8 @@
   <link rel="stylesheet" href="items.css?v=receiver-1">
   <link rel="stylesheet" href="operations.css?v=exits-1">
   <link rel="stylesheet" href="terminal-shell.css?v=mission-tools-1">
-  <link rel="stylesheet" href="camera-targets.css?v=story-1">
-  <link rel="stylesheet" href="viewport-fit.css?v=opening-fit-1">
+  <link rel="stylesheet" href="camera-targets.css?v=camera-frame-1">
+  <link rel="stylesheet" href="viewport-fit.css?v=camera-frame-1">
   <link rel="stylesheet" href="deadbolt-preamble.css?v=opening-fit-1">
   <link rel="stylesheet" href="deadbolt-ending.css?v=adjusted-time-1">
 </head>
@@ -199,10 +199,12 @@
             <div class="camera-bar"><div class="camera-location"><h2 id="roomName">Shuttle Bay</h2><span id="roomDeck">DECK 03</span></div><div class="camera-tools"><span class="camera-feed-name">R-7 “BUCKET” / CAMERA FEED</span><span id="roomIndex" class="camera-index" aria-hidden="true">01 / 04</span><button id="toggleLabels" type="button" aria-pressed="false" aria-controls="hotspots">Labels</button><button id="defenseQuickAccess" class="secondary" type="button" hidden>Defense Grid</button><span class="crt-link" id="cameraLink">LIVE</span></div></div>
             <div class="room room-bay" id="room" aria-label="Shuttle bay" aria-describedby="roomDescription">
               <p class="recovery-announcement" id="roomDescription">You are locked inside the shuttle. R-7 has reached the bay.</p>
-              <div class="room-art" id="roomArt" aria-hidden="true"></div>
-              <div class="room-vignette" aria-hidden="true"></div>
-              <div class="camera-overlay" aria-hidden="true"></div>
-              <div id="hotspots"></div>
+              <div class="camera-picture">
+                <div class="room-art" id="roomArt" aria-hidden="true"></div>
+                <div class="room-vignette" aria-hidden="true"></div>
+                <div class="camera-overlay" aria-hidden="true"></div>
+                <div id="hotspots"></div>
+              </div>
               <div class="pickup-preview" id="cameraPickup" aria-hidden="true" hidden></div>
               <div class="camera-transition" id="cameraTransition">
                 <div class="camera-snow" aria-hidden="true"><canvas id="cameraSnow" width="320" height="180"></canvas></div>
