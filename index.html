@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="camera-targets.css?v=story-1">
   <link rel="stylesheet" href="viewport-fit.css?v=opening-fit-1">
   <link rel="stylesheet" href="deadbolt-preamble.css?v=opening-fit-1">
-  <link rel="stylesheet" href="deadbolt-ending.css?v=story-1">
+  <link rel="stylesheet" href="deadbolt-ending.css?v=adjusted-time-1">
 </head>
 <body class="crt-terminal">
   <div class="noise" aria-hidden="true"></div>
@@ -255,9 +255,10 @@
                 <strong id="endingSender"></strong><p id="commandReceipt"></p>
               </div>
               <dl class="ending-stats">
-                <div><dt>FINAL TIME</dt><dd id="endingTime"></dd></div>
-                <div><dt>SYSTEMS RESTORED</dt><dd id="endingSystems"></dd></div>
+                <div><dt id="endingTimeLabel">ESCAPE TIME</dt><dd id="endingTime"></dd></div>
+                <div><dt>ADJUSTED TIME</dt><dd id="endingAdjustedTime"></dd></div>
                 <div><dt>HINTS USED</dt><dd id="endingHints"></dd></div>
+                <div><dt>SYSTEMS RESTORED</dt><dd id="endingSystems"></dd></div>
               </dl>
               <details class="mission-timing" id="missionTiming" hidden><summary>Mission checkpoint times</summary><dl id="missionSplits"></dl></details>
             </div>
@@ -328,7 +329,7 @@
   <script src="deadbolt-audio.js?v=letter-crt-1" defer></script>
   <script src="attack-drone.js?v=ufn-name-1" defer></script>
   <script src="mission-preload.js?v=inventory-models-1" defer></script>
-  <script src="deadbolt-share.js?v=hint-penalty-1" defer></script>
-  <script src="game-v2.js?v=hint-penalty-1" defer></script>
+  <script src="deadbolt-share.js?v=adjusted-time-1" defer></script>
+  <script src="game-v2.js?v=adjusted-time-1" defer></script>
 </body>
 </html>

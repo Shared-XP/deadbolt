@@ -159,8 +159,9 @@ function elapsedLabel(ms){
   const seconds=Math.max(0,Math.floor(ms/1000));
   return `${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')}`;
 }
-function finalTimeLabel(mission){
-  return elapsedLabel(mission.finishedAt-mission.startedAt+mission.hintsUsed*HINT_COST_MS);
+function missionTimeLabels(mission){
+  const elapsed=mission.finishedAt-mission.startedAt;
+  return {actualTime:elapsedLabel(elapsed),adjustedTime:elapsedLabel(elapsed+mission.hintsUsed*HINT_COST_MS)};
 }
 const missionEndings={
   won:{
@@ -190,7 +191,7 @@ function prepareShareCard(){
   // Have the PNG ready before a click so the native share call keeps user activation.
   DeadboltShare.createCard({
     won:mission.ended==='won',callsign:mission.operator,
-    finalTime:finalTimeLabel(mission),hintsUsed:mission.hintsUsed,
+    ...missionTimeLabels(mission),hintsUsed:mission.hintsUsed,
     artwork:missionEndings[mission.ended].image
   }).then(file=>{card.file=file;}).catch(()=>{
     if(state===mission)shareNotice('Couldn’t prepare the share card. Try again.');
@@ -224,7 +225,10 @@ function finish(win){
   $('endingSender').textContent=report.sender;
   $('commandReceipt').textContent=report.message;
   $('endingRestart').textContent=report.retry;
-  $('endingTime').textContent=finalTimeLabel(state);
+  const {actualTime,adjustedTime}=missionTimeLabels(state);
+  $('endingTimeLabel').textContent=state.ended==='won'?'ESCAPE TIME':'TIME PLAYED';
+  $('endingTime').textContent=actualTime;
+  $('endingAdjustedTime').textContent=adjustedTime;
   $('endingSystems').textContent=`${checklist.filter(([flag])=>state[flag]).length} / ${checklist.length}`;
   $('endingHints').textContent=String(state.hintsUsed);
   $('missionTiming').open=false;

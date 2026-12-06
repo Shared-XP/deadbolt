@@ -28,6 +28,8 @@
 .crt-terminal #ending :is(.ending-report,.recruitment-copy){padding-inline:clamp(10px,1.7vw,22px)}
 .crt-terminal #ending .ending-report h1{font-family:var(--debrief-heading);letter-spacing:0;font-weight:800}
 .crt-terminal #ending :is(.ending-header,.ending-art figcaption,.ending-stats,.mission-timing){font-family:var(--debrief-mono);font-weight:600}
+.crt-terminal #ending .ending-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.crt-terminal #ending .ending-stats dt{overflow-wrap:anywhere}
 .crt-terminal #ending :is(#endingBody,.command-receipt){font-family:var(--debrief-copy);font-weight:600}
 .ending-header-actions{display:flex;align-items:center;gap:10px}
 .ending-header #endingReportDetails{display:none}
