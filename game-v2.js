@@ -1,4 +1,5 @@
 const LIMIT_MS = 60 * 60 * 1000;
+const HINT_COST_MS = 60_000;
 const $ = id => document.getElementById(id);
 const panel = $('panel');
 
@@ -158,6 +159,9 @@ function elapsedLabel(ms){
   const seconds=Math.max(0,Math.floor(ms/1000));
   return `${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')}`;
 }
+function finalTimeLabel(mission){
+  return elapsedLabel(mission.finishedAt-mission.startedAt+mission.hintsUsed*HINT_COST_MS);
+}
 const missionEndings={
   won:{
     status:'SHUTTLE CLEAR',title:'YOU ESCAPED UFN DEADBOLT.',body:'Bucket fired the manual launch relay and your shuttle cleared the station.',
@@ -186,8 +190,7 @@ function prepareShareCard(){
   // Have the PNG ready before a click so the native share call keeps user activation.
   DeadboltShare.createCard({
     won:mission.ended==='won',callsign:mission.operator,
-    elapsed:elapsedLabel(mission.finishedAt-mission.startedAt),
-    remaining:elapsedLabel(mission.deadline-mission.finishedAt),
+    finalTime:finalTimeLabel(mission),hintsUsed:mission.hintsUsed,
     artwork:missionEndings[mission.ended].image
   }).then(file=>{card.file=file;}).catch(()=>{
     if(state===mission)shareNotice('Couldn’t prepare the share card. Try again.');
@@ -221,16 +224,14 @@ function finish(win){
   $('endingSender').textContent=report.sender;
   $('commandReceipt').textContent=report.message;
   $('endingRestart').textContent=report.retry;
-  const finishedAt=state.finishedAt||Date.now();
-  $('endingTime').textContent=state.ended==='won'?elapsedLabel(state.deadline-finishedAt):'0:00';
+  $('endingTime').textContent=finalTimeLabel(state);
   $('endingSystems').textContent=`${checklist.filter(([flag])=>state[flag]).length} / ${checklist.length}`;
   $('endingHints').textContent=String(state.hintsUsed);
   $('missionTiming').open=false;
   $('missionTiming').hidden=!state.startedAt;
   $('missionSplits').innerHTML=timingStages
     .filter(([flag])=>state.checkpoints[flag]!==undefined)
-    .map(([flag,label])=>`<dt>${label}</dt><dd>${elapsedLabel(state.checkpoints[flag])}</dd>`).join('')+
-    (state.startedAt?`<dt>Total elapsed</dt><dd>${elapsedLabel(finishedAt-state.startedAt)}</dd>`:'');
+    .map(([flag,label])=>`<dt>${label}</dt><dd>${elapsedLabel(state.checkpoints[flag])}</dd>`).join('');
   show('ending');
   $('endingTitle').focus?.({preventScroll:true});
   if(typeof DeadboltShare!=='undefined'&&preparedShareCard?.mission!==state)prepareShareCard();
@@ -1082,14 +1083,14 @@ function hint(selection='',revealed=false){
   const saved=Object.keys(state.hintLog).map(key=>hintSteps.find(([id])=>id===key));
   const selected=saved.find(([id])=>id===selection);
   const activeCount=state.hintLog[current[0]]||0;
-  const button=activeCount<current[2].length?`<button type="button" data-act="reveal-hint">${activeCount?'Reveal a more direct hint':'Reveal hint'}</button>`:'';
+  const button=activeCount<current[2].length?`<p class="hint-history-label" id="hintCost">Each new hint adds 1 minute to your final time.</p><button type="button" data-act="reveal-hint" aria-describedby="hintCost">${activeCount?'Reveal a more direct hint':'Reveal hint'}</button>`:'';
   const logButton=(id,label)=>`<button type="button" data-act="view-hint" data-value="${id}" aria-pressed="${(selected?.[0]||'')===id}">${label}</button>`;
   const body=selected?
     `<h3 class="library-item-title" id="hintMessage" tabindex="-1">${selected[1]}</h3><p class="hint-history-label">Saved in Hints</p><ol class="hint-messages">${selected[2].slice(0,state.hintLog[selected[0]]).map(line=>`<li>${line}</li>`).join('')}</ol>${selected===current?button:''}`:
     `<h3 class="library-item-title" id="hintMessage" tabindex="-1">Next unfinished step</h3><p>${button?'Reveal help for your next unfinished step? Any hint you reveal is saved here for this run.':'You’ve revealed all available hints for this step. Select it in the saved list to read them again.'}</p>${button}`;
   $('hintList').innerHTML=logButton('','Next step')+'<p class="hint-history-label">Saved hints</p>'+(saved.length?saved.map(([id,label])=>logButton(id,label)).join(''):'<span class="empty">No hints revealed</span>');
   setPanel('R-7 “BUCKET” / MISSION ASSIST','Hints',body,'hint');
-  if(revealed)feedback('Hint saved.','success');
+  if(revealed)feedback('Hint saved. Final time penalty: +1 minute.','success');
   $('hintMessage').focus?.();
 }
 function revealHint(){

@@ -29,7 +29,7 @@ const DeadboltShare=(()=>{
     return new File([blob],name,{type:'image/png'});
   }
 
-  async function createCard({won,callsign,elapsed,remaining,artwork}){
+  async function createCard({won,callsign,finalTime,hintsUsed,artwork}){
     const fonts=document.fonts?Promise.allSettled([
       document.fonts.load(`800 46px ${heading}`),
       document.fonts.load(`600 37px ${data}`),
@@ -93,8 +93,7 @@ const DeadboltShare=(()=>{
     text(classification,1026-tagWidth+14,777,accent,`600 19px ${mono}`);
     divider(826);
 
-    const stats=won?[['OPERATOR CALLSIGN',callsign],['ESCAPE TIME',elapsed],['TIME REMAINING',remaining]]:
-      [['OPERATOR CALLSIGN',callsign],['FINAL STATUS','SELF-DESTRUCT']];
+    const stats=[['OPERATOR CALLSIGN',callsign],['FINAL TIME',finalTime],['HINTS USED',String(hintsUsed)]];
     const statWidth=972/stats.length;
     for(const [index,[label,value]] of stats.entries()){
       const left=54+index*statWidth;
