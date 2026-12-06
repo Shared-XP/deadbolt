@@ -3,14 +3,23 @@ const DeadboltPreamble=(()=>{
   const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 
   async function play(screen,staticBurst,complete){
-    const paragraphs=[...screen.querySelectorAll('[data-story]')];
     const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
     screen.dataset.phase='entering';
-    for(const paragraph of paragraphs){
+    const lines=[...screen.querySelectorAll('[data-story]')].map(paragraph=>{
       const text=document.createElement('span');
       text.className='story-text';
+      // Lay out the complete text before revealing letters so its line breaks stay fixed.
+      const glyphs=[...paragraph.dataset.story].map(character=>{
+        const glyph=document.createElement('span');
+        glyph.className='story-glyph';
+        glyph.textContent=character;
+        return glyph;
+      });
+      text.append(...glyphs);
       paragraph.replaceChildren(text);
-    }
+      return {paragraph,glyphs};
+    });
+    const fontReady=document.fonts.load('900 24px "UFN Orbitron"').catch(()=>{});
     screen.focus({preventScroll:true});
     Promise.resolve(DeadboltAudio.unlock()).then(()=>{
       if(screen.dataset.phase==='entering')DeadboltAudio.cue('storyOpen');
@@ -18,21 +27,17 @@ const DeadboltPreamble=(()=>{
     await wait(reduced?350:1350);
     screen.dataset.phase='booting';
     DeadboltAudio.cue('connect');
-    await wait(reduced?300:760);
+    await Promise.all([wait(reduced?300:760),fontReady]);
     screen.dataset.phase='typing';
-    for(const paragraph of paragraphs){
-      const finalLine=paragraph===paragraphs.at(-1);
-      const text=paragraph.firstElementChild;
+    for(const [lineIndex,{paragraph,glyphs}] of lines.entries()){
+      const finalLine=lineIndex===lines.length-1;
       paragraph.classList.add('typing');
-      const characters=[...paragraph.dataset.story];
-      for(const [index,character] of characters.entries()){
-        const closingDot=character==='.'&&index===characters.length-1;
-        if(closingDot){
-          const beat=document.createElement('span');
-          beat.className='story-beat';
-          beat.textContent=character;
-          text.append(beat);
-        }else text.textContent+=character;
+      for(const [index,glyph] of glyphs.entries()){
+        const character=glyph.textContent;
+        const closingDot=character==='.'&&index===glyphs.length-1;
+        glyphs[index-1]?.classList.remove('story-current');
+        glyph.classList.add('revealed','story-current');
+        if(closingDot)glyph.classList.add('story-beat');
         DeadboltAudio.cue('storyKey');
         if(!closingDot)await wait(character==='.'?165:finalLine?120:64);
       }

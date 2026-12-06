@@ -9,15 +9,15 @@
   background:repeating-linear-gradient(0deg,transparent 0 3px,#03100832 3px 4px);
 }
 .preamble-copy p{
-  display:grid;min-block-size:2.16em;margin:0;
+  min-block-size:2.16em;margin:0;
   font:900 clamp(18px,min(5.1vw,7vh),63px)/1.08 'UFN Orbitron','Segoe UI',sans-serif;
   letter-spacing:.015em;text-wrap:balance;
   text-shadow:0 0 11px #80ed6c4d;
 }
-.preamble-copy p::before,.preamble-copy .story-text{grid-area:1/1}
-.preamble-copy p::before{content:attr(data-story);visibility:hidden}
-.preamble-copy p.typing .story-text::after{content:'▍';position:absolute;margin-inline-start:.1em;color:#bbf3ac}
-.preamble-copy p:last-child,.preamble-copy p:last-child.typing .story-text::after{color:#ff8c76;text-shadow:0 0 11px #ff51394b}
+.story-glyph{visibility:hidden}
+.story-glyph.revealed{visibility:visible}
+.preamble-copy p.typing .story-current::after{content:'▍';position:absolute;margin-inline-start:.1em;color:#bbf3ac}
+.preamble-copy p:last-child,.preamble-copy p:last-child.typing .story-current::after{color:#ff8c76;text-shadow:0 0 11px #ff51394b}
 .story-beat{animation:story-beat 1s steps(1,end) 3}
 .preamble[data-phase=reveal] .preamble-copy p:last-child{
   text-shadow:0 0 16px #ff513971;
