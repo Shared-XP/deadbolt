@@ -45,7 +45,7 @@ const DeadboltPreamble=(()=>{
     }
     screen.dataset.phase='static';
     staticBurst(reduced);
-    await wait(reduced?380:620);
+    await wait(1000);
     complete();
   }
 
