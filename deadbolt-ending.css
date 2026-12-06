@@ -46,13 +46,11 @@
 .crt-terminal #ending .ending-actions #endingRestart:hover{background:var(--report-bar)}
 .crt-terminal #ending .ending-actions #shareMyResult{color:#101b12;background:var(--report-accent);border-color:var(--report-accent)}
 .crt-terminal #ending .ending-actions #shareMyResult:hover{filter:brightness(1.12)}
-.ending-actions #shareMyResult:disabled{cursor:wait;opacity:.7}
+.ending-actions button:disabled{cursor:wait;opacity:.7}
 .share-card-feedback{
-  position:absolute;z-index:1;inset:auto 9px 100%;margin:0;padding:5px 7px;
-  border:1px solid var(--report-line);background:var(--report-bar);font-size:11px;color:var(--report-accent);
+  flex-basis:100%;margin:0;font-size:11px;color:var(--report-accent);text-align:right;
 }
-.share-card-feedback[hidden]{display:none}
-.share-card-feedback #saveShareCard{margin:4px 0 0;min-height:30px}
+.share-card-feedback:empty{display:none}
 
 .mission-recruitment{
   --recruit-gold:#d8ad61;
@@ -100,8 +98,8 @@
 @media(max-width:680px){
   .crt-terminal #ending .ending-layout{grid-template-columns:minmax(0,.82fr) minmax(0,1fr)}
   .recruitment-art{background-position:25% 58%}
-  .ending-actions{gap:6px;padding-inline:7px}
-  .crt-terminal .ending-actions :is(.primary,.secondary){padding-inline:8px}
+  .ending-actions{gap:4px;padding-inline:7px}
+  .crt-terminal .ending-actions :is(.primary,.secondary){padding-inline:5px}
 }
 @media(orientation:landscape) and (max-height:385px){
   .ending-header{padding-block:3px}

@@ -4,6 +4,7 @@ const DeadboltAudio=(()=>{
   let muted=localStorage.getItem(key)==='1';
   let context,master,noiseBuffer,radio,music,ambience,cameraNoise;
   let scene='intro';
+  let radioResumable=false;
   const voices={
     storyOpen:[{from:112,to:44,duration:1.39,gain:.24,type:'triangle'},{noise:true,frequency:450,duration:.61,gain:.16,low:true}],
     storyKey:[{noise:true,frequency:2100,duration:.042,gain:.13},{from:420,to:190,duration:.025,gain:.041,type:'triangle'}],
@@ -114,19 +115,28 @@ const DeadboltAudio=(()=>{
   }
   function briefing(){
     unlock();
-    if(muted)return;
+    if(muted||scene!=='briefing')return;
     radio??=track('central-command-crew.mp3?v=crew-take-1',.85);
     radio.muted=muted;
     radio.currentTime=0;
-    radio.play().catch(()=>{radio.dispatchEvent(new Event('error'));});
+    radioResumable=true;
+    radio.onended=()=>{radioResumable=false;};
+    radio.play().catch(()=>{
+      if(scene!=='briefing')return;
+      radioResumable=false;
+      radio.dispatchEvent(new Event('error'));
+    });
     return radio;
+  }
+  function resumeBriefing(){
+    if(scene==='briefing'&&radioResumable&&radio.paused&&!radio.ended)radio.play().catch(()=>{});
   }
   function primeBriefing(){
     if(muted)return;
     radio??=track('central-command-crew.mp3?v=crew-take-1',.85);
     radio.muted=true;
     radio.play().then(()=>{
-      if(scene==='preamble')stop(radio);
+      if(!radioResumable)stop(radio);
     }).catch(()=>{}).finally(()=>{radio.muted=muted;});
   }
   function prepareBattle(){if(!muted)music??=track('attack-score.wav',.37,true);}
@@ -154,7 +164,10 @@ const DeadboltAudio=(()=>{
   }
   function screen(next){
     scene=next;
-    if(next!=='briefing')stop(radio);
+    if(next!=='briefing'){
+      radioResumable=false;
+      stop(radio);
+    }
     if(next!=='battle')stop(music);
     if(next==='game'||next==='preamble')playAmbience();
     else stop(ambience,next==='intro'||next==='ending'||next==='briefing');
@@ -174,10 +187,7 @@ const DeadboltAudio=(()=>{
       stop(ambience,false);
     }else{
       unlock();
-      if(scene==='briefing'){
-        if(radio&&!radio.ended)radio.play().catch(()=>{});
-        else briefing();
-      }
+      resumeBriefing();
       if(scene==='battle'&&battleActive)battlefield();
       cue('connect');
     }
@@ -192,7 +202,7 @@ const DeadboltAudio=(()=>{
     }else if(!muted){
       playAmbience();
       if(scene==='battle'&&battleActive)battlefield();
-      if(scene==='briefing'&&radio&&!radio.ended)radio.play().catch(()=>{});
+      resumeBriefing();
     }
   }
   return {unlock,cue,cameraStatic,screen,briefing,primeBriefing,prepareBattle,prepareMission,battlefield,battleEnded,toggle,background,isMuted:()=>muted};

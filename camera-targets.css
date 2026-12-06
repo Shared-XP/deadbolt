@@ -47,15 +47,26 @@
   pointer-events:none;
 }
 .crt-terminal .room #hotspots .hotspot-label{
-  position:absolute;left:50%;top:calc(50% + 9px);translate:-50% 0;transform:none;
-  display:none;min-width:0;width:max-content;max-width:120px;padding:3px 6px;
-  background:#07150de9;color:#e0f3d7;border:1px solid #6b926593;
+  position:absolute;left:calc(50% - 100cqw * var(--x));top:calc(50% + 9px);translate:none;transform:none;
+  display:none;min-width:0;width:100cqw;max-width:none;padding:0;
+  background:none;border:0;
   font:700 10px/1.26 var(--crt-mono);text-align:center;pointer-events:none;
 }
+.hotspot-label-text{
+  position:relative;left:calc(100% * var(--x));translate:calc(-100% * var(--x)) 0;
+  display:block;width:max-content;max-width:min(120px,100%);padding:3px 6px;
+  background:#07150de9;color:#e0f3d7;border:1px solid #6b926593;overflow-wrap:anywhere;
+}
 .crt-terminal .room #hotspots .has-prop .hotspot-label{top:calc(100% + 1px)}
+.crt-terminal .room #hotspots .grate .hotspot-label{top:auto;bottom:calc(50% + 9px)}
 .crt-terminal .room #hotspots .hotspot:is(:hover,:focus-visible) .hotspot-label,
 .crt-terminal .room[data-labels=all] #hotspots .hotspot .hotspot-label{display:block}
 .crt-terminal #hotspots .hotspot-label small{margin-top:2px}
+
+@container (max-height:110px){
+  .crt-terminal .room #hotspots .exit-marker .hotspot-label{top:calc(50% + 5px)}
+  .crt-terminal .room #hotspots .habLog .hotspot-label{top:auto;bottom:calc(50% + 6px)}
+}
 
 .room-bay .locker{--x:.103;--y:.550;--w:.125;--h:.40}
 .room-bay .engineeringReader{--x:.232;--y:.494;--w:.085;--h:.188}
@@ -102,7 +113,8 @@
 
 @media(max-width:720px){
   .crt-terminal .camera-console .room.room-bay{height:auto;aspect-ratio:16/9}
-  .crt-terminal .room #hotspots .hotspot-label{font-size:9px;max-width:90px}
+  .crt-terminal .room #hotspots .hotspot-label{font-size:9px}
+  .hotspot-label-text{max-width:min(90px,100%)}
 }
 
 .tag-inspection{position:relative;height:clamp(165px,31vh,286px);margin-bottom:10px;isolation:isolate;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 42%,#203528,#0a1510 75%);border:1px solid #56725180;border-radius:3px;overflow:hidden}

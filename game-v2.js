@@ -175,10 +175,8 @@ const missionEndings={
     frame:'FINAL EXTERIOR FRAME',sender:'EMERGENCY RECORD',message:'Scuttle triggered. Shuttle departure unconfirmed. R-7 “Bucket” uplink lost.',retry:'Retry mission'
   }
 };
-function shareNotice(text='',save=false){
+function shareNotice(text=''){
   $('shareCardFeedback').textContent=text;
-  $('saveShareCard').hidden=!save;
-  $('shareCardOptions').hidden=!text;
 }
 let preparedShareCard;
 function prepareShareCard(){
@@ -186,7 +184,9 @@ function prepareShareCard(){
   const card={mission,file:null};
   preparedShareCard=card;
   const button=$('shareMyResult');
+  const save=$('saveShareCard');
   button.disabled=true;
+  save.disabled=true;
   shareNotice();
   // Have the PNG ready before a click so the native share call keeps user activation.
   DeadboltShare.createCard({
@@ -196,7 +196,10 @@ function prepareShareCard(){
   }).then(file=>{card.file=file;}).catch(()=>{
     if(state===mission)shareNotice('Couldn’t prepare the share card. Try again.');
   }).finally(()=>{
-    if(state===mission)button.disabled=false;
+    if(state===mission){
+      button.disabled=false;
+      save.disabled=!card.file;
+    }
   });
 }
 function finish(win){
@@ -484,7 +487,7 @@ function renderHotspot(key){
   return `<button class="${classNames.join(' ')}" data-object="${key}" type="button" aria-label="${label}"${stateLabel?` aria-description="${stateLabel}"`:''}>
     ${prop>=0?`<span class="scene-prop" style="--prop-x:${prop%4*100/3}%;--prop-y:${Math.floor(prop/4)*50}%" aria-hidden="true"></span>`:
     `<span class="hotspot-icon" aria-hidden="true">${gate?'←':returnExits.has(key)?'→':icons[key]}</span>`}
-    <span class="hotspot-label" aria-hidden="true">${label}${stateLabel?`<small>${stateLabel}</small>`:''}</span>
+    <span class="hotspot-label" aria-hidden="true"><span class="hotspot-label-text">${label}${stateLabel?`<small>${stateLabel}</small>`:''}</span></span>
   </button>`;
 }
 
@@ -1461,8 +1464,8 @@ $('endingReportDetails').addEventListener('click',()=>{
 });
 $('saveShareCard').addEventListener('click',()=>{
   if(preparedShareCard?.mission!==state||!preparedShareCard.file)return;
+  shareNotice();
   DeadboltShare.saveCard(preparedShareCard.file.full);
-  shareNotice('PNG download started. Attach it in Discord.',true);
 });
 $('shareMyResult').addEventListener('click',async()=>{
   const mission=state;
@@ -1472,12 +1475,9 @@ $('shareMyResult').addEventListener('click',async()=>{
   button.disabled=true;
   shareNotice();
   try{
-    const action=await DeadboltShare.shareCard(preparedShareCard.file);
-    if(state===mission&&action==='saved')shareNotice('Download started.');
-    if(state===mission&&action==='shared')shareNotice('If Discord didn’t receive it, save the PNG and attach it there.',true);
-    if(state===mission&&action==='cancelled')shareNotice('Save the PNG to attach it in Discord.',true);
+    await DeadboltShare.shareCard(preparedShareCard.file);
   }catch{
-    if(state===mission)shareNotice('Couldn’t share the result. You can save the PNG.',true);
+    if(state===mission)shareNotice('Couldn’t share the result. Try Save PNG.');
   }finally{
     if(state===mission)button.disabled=false;
   }

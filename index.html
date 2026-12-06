@@ -14,10 +14,10 @@
   <link rel="stylesheet" href="items.css?v=receiver-1">
   <link rel="stylesheet" href="operations.css?v=exits-1">
   <link rel="stylesheet" href="terminal-shell.css?v=mission-tools-1">
-  <link rel="stylesheet" href="camera-targets.css?v=camera-frame-1">
+  <link rel="stylesheet" href="camera-targets.css?v=label-fit-1">
   <link rel="stylesheet" href="viewport-fit.css?v=camera-frame-1">
   <link rel="stylesheet" href="deadbolt-preamble.css?v=opening-fit-1">
-  <link rel="stylesheet" href="deadbolt-ending.css?v=adjusted-time-1">
+  <link rel="stylesheet" href="deadbolt-ending.css?v=direct-save-1">
 </head>
 <body class="crt-terminal">
   <div class="noise" aria-hidden="true"></div>
@@ -265,11 +265,9 @@
               <details class="mission-timing" id="missionTiming" hidden><summary>Mission checkpoint times</summary><dl id="missionSplits"></dl></details>
             </div>
             <div class="ending-actions">
-              <div id="shareCardOptions" class="share-card-feedback" hidden>
-                <p id="shareCardFeedback" role="status"></p>
-                <button id="saveShareCard" class="secondary" type="button" hidden>Save PNG</button>
-              </div>
+              <p id="shareCardFeedback" class="share-card-feedback" role="status"></p>
               <button id="endingRestart" class="secondary" type="button"></button>
+              <button id="saveShareCard" class="secondary" type="button" disabled>Save PNG</button>
               <button id="shareMyResult" class="primary" type="button" disabled>Share My Result</button>
             </div>
           </div>
@@ -328,10 +326,10 @@
   <script src="briefing-cues.js?v=crew-take-1" defer></script>
   <script src="deadbolt-preamble.js?v=stable-wrap-1" defer></script>
   <script src="deadbolt-briefing.js?v=fit-screen-1" defer></script>
-  <script src="deadbolt-audio.js?v=letter-crt-1" defer></script>
+  <script src="deadbolt-audio.js?v=radio-resume-1" defer></script>
   <script src="attack-drone.js?v=ufn-name-1" defer></script>
   <script src="mission-preload.js?v=inventory-models-1" defer></script>
   <script src="deadbolt-share.js?v=adjusted-time-1" defer></script>
-  <script src="game-v2.js?v=adjusted-time-1" defer></script>
+  <script src="game-v2.js?v=review-fixes-1" defer></script>
 </body>
 </html>
