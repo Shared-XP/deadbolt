@@ -15,12 +15,13 @@
   <link rel="stylesheet" href="operations.css?v=exits-1">
   <link rel="stylesheet" href="terminal-shell.css?v=mission-tools-1">
   <link rel="stylesheet" href="camera-targets.css?v=label-fit-1">
-  <link rel="stylesheet" href="viewport-fit.css?v=briefing-name-1">
+  <link rel="stylesheet" href="viewport-fit.css?v=compact-camera-2">
   <link rel="stylesheet" href="deadbolt-preamble.css?v=opening-fit-1">
-  <link rel="stylesheet" href="deadbolt-ending.css?v=direct-save-1">
+  <link rel="stylesheet" href="deadbolt-ending.css?v=self-destruct-2">
 </head>
 <body class="crt-terminal">
   <div class="noise" aria-hidden="true"></div>
+  <div id="emergencyLights" hidden><span class="recovery-announcement" role="status">Self-destruct imminent</span></div>
   <main class="shell">
     <header class="topbar" id="topBar">
       <div class="brand"><span class="crt-emblem"><img src="ufn-logo.webp" alt="United Federated Navy emblem"></span><div><span class="eyebrow">United Federated Navy</span><strong>OPERATION DEADBOLT</strong></div></div>
@@ -159,7 +160,7 @@
     </section>
 
     <section id="battle" class="battle screen hidden" aria-label="Defense encounter">
-      <div class="battle-heading"><div><p class="eyebrow gold">UFN SECURITY / LIVE ENGAGEMENT</p><h2>Defend UFN Deadbolt</h2><p>Take remote control of a UFN Attack Drone. Intercept five Ghost waves and keep the marked UFN shuttles clear of your fire.</p></div><div class="battle-clock"><span class="eyebrow">SELF-DESTRUCT</span><strong id="battleTimer">60:00</strong></div></div>
+      <div class="battle-heading"><div><p class="eyebrow gold">UFN SECURITY / LIVE ENGAGEMENT</p><h2>Defend UFN Deadbolt</h2><p>Take remote control of a UFN Attack Drone. Intercept five Ghost waves and keep the marked UFN shuttles clear of your fire.</p></div><div class="battle-clock"><span class="eyebrow countdown-label"><span>SELF-DESTRUCT</span><span class="countdown-imminent">SELF-DESTRUCT IMMINENT</span></span><strong id="battleTimer">60:00</strong></div></div>
       <div class="battle-hud"><div><span>ATTACK WAVE</span><strong id="battleWave">1 / 5</strong></div><div><span>STATION SHIELDS</span><strong id="battleShields">6 / 6</strong><meter id="shieldMeter" aria-label="Shield strength" min="0" max="6" value="6"></meter></div><div><span>BATTERY ENERGY</span><strong id="battleEnergy">6 / 6</strong><meter id="batteryMeter" aria-label="Battery charge" min="0" max="6" value="6"></meter></div><div><span>SCORE / STREAK</span><strong id="battleKills">0</strong></div></div>
       <div class="battle-layout">
         <div class="attack-viewport">
@@ -192,11 +193,11 @@
     </section>
 
     <section id="game" class="game screen compact-console hidden" aria-label="Escape room">
-      <div class="mission-strip"><div><span class="eyebrow">SELF-DESTRUCT</span><strong id="timer" class="timer">60:00</strong></div><div class="strip-status"><span class="eyebrow">STATION STATUS</span><strong id="stationStatus">OFFLINE</strong></div><div class="strip-status threat"><span class="eyebrow">EXTERNAL THREAT</span><strong id="threatStatus" data-active="false">NONE</strong></div><div class="strip-status"><span class="eyebrow">DRONE OPERATOR</span><strong id="operatorName">UFN-OPERATOR</strong></div></div>
+      <div class="mission-strip"><div><span class="eyebrow countdown-label"><span>SELF-DESTRUCT</span><span class="countdown-imminent">SELF-DESTRUCT IMMINENT</span></span><strong id="timer" class="timer">60:00</strong></div><div class="strip-status"><span class="eyebrow">STATION STATUS</span><strong id="stationStatus">OFFLINE</strong></div><div class="strip-status threat"><span class="eyebrow">EXTERNAL THREAT</span><strong id="threatStatus" data-active="false">NONE</strong></div><div class="strip-status"><span class="eyebrow">DRONE OPERATOR</span><strong id="operatorName">UFN-OPERATOR</strong></div></div>
       <div class="game-grid">
         <div class="main-column">
           <div class="camera-console">
-            <div class="camera-bar"><div class="camera-location"><h2 id="roomName">Shuttle Bay</h2><span id="roomDeck">DECK 03</span></div><div class="camera-tools"><span class="camera-feed-name">R-7 “BUCKET” / CAMERA FEED</span><span id="roomIndex" class="camera-index" aria-hidden="true">01 / 04</span><button id="toggleLabels" type="button" aria-pressed="false" aria-controls="hotspots">Labels</button><button id="defenseQuickAccess" class="secondary" type="button" hidden>Defense Grid</button><span class="crt-link" id="cameraLink">LIVE</span></div></div>
+            <div class="camera-bar"><div class="camera-location"><h2 id="roomName">Shuttle Bay</h2><span id="roomDeck">DECK 03</span></div><div class="camera-tools"><div class="compact-countdown"><span class="countdown-label"><span>SELF-DESTRUCT</span><span class="countdown-imminent">SELF-DESTRUCT IMMINENT</span></span><strong id="compactTimer">60:00</strong></div><span class="camera-feed-name">R-7 “BUCKET” / CAMERA FEED</span><span id="roomIndex" class="camera-index" aria-hidden="true">01 / 04</span><button id="toggleLabels" type="button" aria-pressed="false" aria-controls="hotspots">Labels</button><button id="defenseQuickAccess" class="secondary" type="button" hidden>Defense Grid</button><span class="crt-link" id="cameraLink">LIVE</span></div></div>
             <div class="room room-bay" id="room" aria-label="Shuttle bay" aria-describedby="roomDescription">
               <p class="recovery-announcement" id="roomDescription">You are locked inside the shuttle. R-7 has reached the bay.</p>
               <div class="camera-picture">
@@ -234,6 +235,12 @@
           <p class="camera-event" id="eventLine">Internal power failure detected.</p>
         </aside>
       </div>
+    </section>
+
+    <section id="timeoutScene" class="screen timeout-scene hidden" tabindex="-1" aria-label="Station self-destruct">
+      <div class="timeout-exterior" aria-hidden="true"></div>
+      <canvas id="timeoutSnow" data-tint="soft" width="320" height="180" aria-hidden="true"></canvas>
+      <p id="timeoutReadout" role="status"></p>
     </section>
 
     <section id="ending" class="ending screen hidden" aria-labelledby="endingTitle">
@@ -296,7 +303,7 @@
   </dialog>
 
   <dialog id="panel" aria-labelledby="panelTitle">
-    <div class="panel-head" id="panelPickupHeader"><div><span class="eyebrow gold" id="panelKicker"></span><h2 id="panelTitle" tabindex="-1"></h2></div><div class="panel-actions"><button class="sound-toggle" id="panelSoundToggle" type="button" aria-label="Mute sound" aria-pressed="false">◖))</button><button id="closePanel" class="close" type="button" aria-label="Close panel">×</button></div></div>
+    <div class="panel-head" id="panelPickupHeader"><div><span class="eyebrow gold" id="panelKicker"></span><h2 id="panelTitle" tabindex="-1"></h2></div><div class="panel-actions"><div class="panel-countdown" id="panelCountdown" hidden><span>SELF-DESTRUCT IMMINENT</span><strong id="panelTimer">02:00</strong></div><button class="sound-toggle" id="panelSoundToggle" type="button" aria-label="Mute sound" aria-pressed="false">◖))</button><button id="closePanel" class="close" type="button" aria-label="Close panel">×</button></div></div>
     <p class="recovery-announcement" id="panelSaved" role="status"></p>
     <div class="pickup-preview" id="panelPickup" aria-hidden="true" hidden></div>
     <p id="panelFeedback" class="feedback" role="status"></p>
@@ -326,10 +333,10 @@
   <script src="briefing-cues.js?v=crew-take-1" defer></script>
   <script src="deadbolt-preamble.js?v=stable-wrap-1" defer></script>
   <script src="deadbolt-briefing.js?v=fit-screen-1" defer></script>
-  <script src="deadbolt-audio.js?v=radio-resume-1" defer></script>
+  <script src="deadbolt-audio.js?v=self-destruct-1" defer></script>
   <script src="attack-drone.js?v=ufn-name-1" defer></script>
-  <script src="mission-preload.js?v=inventory-models-1" defer></script>
+  <script src="mission-preload.js?v=self-destruct-2" defer></script>
   <script src="deadbolt-share.js?v=adjusted-time-1" defer></script>
-  <script src="game-v2.js?v=review-fixes-1" defer></script>
+  <script src="game-v2.js?v=self-destruct-2" defer></script>
 </body>
 </html>

@@ -21,6 +21,14 @@ const DeadboltAudio=(()=>{
     fire:[{from:1240,to:185,duration:.13,gain:.17,type:'sawtooth'},{noise:true,frequency:2800,duration:.065,gain:.13}],
     hostile:[{from:515,to:205,duration:.18,gain:.075,type:'triangle'}],
     explosion:[{from:105,to:24,duration:.54,gain:.23},{noise:true,frequency:610,duration:.51,gain:.27,low:true}],
+    selfDestructSiren:[
+      {from:360,to:760,duration:.67,gain:.12,type:'triangle'},
+      {from:760,to:335,duration:.73,gain:.11,delay:.58,type:'triangle'}
+    ],
+    selfDestructBlast:[
+      {from:96,to:32,duration:.91,gain:.28,type:'triangle'},
+      {noise:true,frequency:630,duration:.9,gain:.26,low:true}
+    ],
     impact:[{from:98,to:39,duration:.21,gain:.20},{noise:true,frequency:350,duration:.18,gain:.23,low:true}],
     dodge:[{from:205,to:920,duration:.22,gain:.13,type:'triangle'},{noise:true,frequency:1300,duration:.22,gain:.11}],
     pickup:[{from:660,to:1050,duration:.12,gain:.12},{from:1040,to:1550,duration:.16,gain:.10,delay:.09}]

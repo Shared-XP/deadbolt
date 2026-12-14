@@ -1,5 +1,7 @@
 const LIMIT_MS = 60 * 60 * 1000;
+const EMERGENCY_MS = 120_000;
 const HINT_COST_MS = 60_000;
+let nextAlarmAt=0;
 const $ = id => document.getElementById(id);
 const panel = $('panel');
 
@@ -71,9 +73,14 @@ const restored = () => checklist.every(([key])=>state[key]);
 function show(screen){
   if(screen!=='game')resetCameraTransfer();
   if(screen==='intro')displayedCamera=null;
-  for(const id of ['intro','preamble','briefing','game','battle','ending'])$(id).classList.toggle('hidden',id!==screen);
-  $('restartBtn').hidden=screen==='intro'||screen==='preamble'||screen==='briefing'||screen==='ending';
-  $('topBar').inert=screen==='briefing';
+  if(screen!=='game'&&screen!=='battle'){
+    $('emergencyLights').hidden=true;
+    $('panelCountdown').hidden=true;
+    nextAlarmAt=0;
+  }
+  for(const id of ['intro','preamble','briefing','game','battle','timeoutScene','ending'])$(id).classList.toggle('hidden',id!==screen);
+  $('restartBtn').hidden=screen!=='game'&&screen!=='battle';
+  $('topBar').inert=screen==='briefing'||screen==='timeoutScene';
   if(screen!=='briefing')DeadboltBriefing.reveal();
   DeadboltAudio.screen(screen);
 }
@@ -202,7 +209,8 @@ function prepareShareCard(){
     }
   });
 }
-function finish(win){
+function finish(win,afterTimeout=false){
+  if(win&&state.started&&!state.ended&&Date.now()>=state.deadline){tick();return;}
   const freshDeparture=win&&!state.ended;
   if(!state.ended){
     state.ended=win?'won':'lost';
@@ -212,6 +220,7 @@ function finish(win){
   }
   if(panel.open)panel.close();
   const report=state.ended==='won'?missionEndings.won:missionEndings.lost;
+  $('ending').classList.toggle('ending--timeout',afterTimeout);
   $('ending').dataset.outcome=state.ended;
   const art=$('endingArtwork');
   art.alt=report.alt;
@@ -243,7 +252,47 @@ function finish(win){
   $('endingTitle').focus?.({preventScroll:true});
   if(typeof DeadboltShare!=='undefined'&&preparedShareCard?.mission!==state)prepareShareCard();
 }
-function tick(){if(!state.started||state.ended||orientationBlocked())return;const left=Math.max(0,state.deadline-Date.now());const time=`${String(Math.floor(Math.ceil(left/1000)/60)).padStart(2,'0')}:${String(Math.ceil(left/1000)%60).padStart(2,'0')}`;$('timer').textContent=time;$('battleTimer').textContent=time;if(left===0)finish(false);}
+function tick(){
+  if(!state.started||state.ended||orientationBlocked())return;
+  const now=Date.now();
+  const left=Math.max(0,state.deadline-now);
+  const seconds=Math.ceil(left/1000);
+  const time=`${String(Math.floor(seconds/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}`;
+  $('timer').textContent=time;
+  $('battleTimer').textContent=time;
+  $('compactTimer').textContent=time;
+  $('panelTimer').textContent=time;
+  if(left===0){expireMission();return;}
+  $('emergencyLights').hidden=left>EMERGENCY_MS;
+  $('panelCountdown').hidden=left>EMERGENCY_MS;
+  if(left<=EMERGENCY_MS&&left>1_600&&!document.hidden&&!DeadboltAudio.isMuted()&&now>=nextAlarmAt){
+    nextAlarmAt=now+4_000;
+    DeadboltAudio.cue('selfDestructSiren');
+  }
+}
+
+function expireMission(){
+  const mission=state;
+  mission.ended='lost';
+  mission.finishedAt=Date.now();
+  recordCheckpoints();
+  if(panel.open)panel.close();
+  const scene=$('timeoutScene');
+  scene.dataset.phase='blast';
+  $('timeoutReadout').textContent='00:00 · SELF-DESTRUCT';
+  show('timeoutScene');
+  scene.focus({preventScroll:true});
+  DeadboltAudio.cue('selfDestructBlast');
+  window.setTimeout(()=>{
+    if(state!==mission)return;
+    scene.dataset.phase='static';
+    $('timeoutReadout').textContent='SIGNAL LOST';
+    startCameraSnow(window.matchMedia('(prefers-reduced-motion: reduce)').matches,'timeoutSnow');
+    window.setTimeout(()=>{
+      if(state===mission)finish(false,true);
+    },4_000);
+  },950);
+}
 
 const itemInfo = {
   badge:{label:'UFN access badge',kind:'cargo',body:'The badge belonged to a station technician. Its portrait is abraded beyond recognition, but the magnetic strip survived the fire. The locker and the engineering hatch carry the same old UFN crest.',usable:true},
@@ -501,9 +550,14 @@ function renderThreat(){
 function renderChecklist(){
   const entries=checklist.map(([key,label])=>`<li class="${state[key]?'done':''}" aria-label="${label}: ${state[key]?'Complete':'Pending'}">${label}</li>`).join('');
   $('checklist').innerHTML=entries;
-  if(panel.open&&panel.dataset.view==='status')$('statusChecklist').innerHTML=entries;
+  if(panel.open&&panel.dataset.view==='status'){
+    $('statusChecklist').innerHTML=entries;
+    $('statusPower').textContent=$('stationStatus').textContent;
+    $('statusThreat').textContent=$('threatStatus').textContent;
+    $('statusOperator').textContent=state.operator;
+  }
 }
-function render(){if(!state.started||state.ended)return;tick();const index=Math.max(0,rooms.findIndex(room=>room.id===state.room&&roomAvailable(room)));const current=rooms[index];state.room=current.id;$('defenseQuickAccess').hidden=current.id!=='defense';$('roomDeck').textContent=current.deck.split(' / ')[0];$('roomName').textContent=current.name;$('roomDescription').textContent=current.description;$('roomIndex').textContent=`${String(index+1).padStart(2,'0')} / ${String(rooms.length).padStart(2,'0')}`;$('room').className=`room room-${current.id}`;$('room').setAttribute('aria-label',current.name);renderCamera(current);renderRoute(index);$('hotspots').innerHTML=current.objects.map(renderHotspot).join('');$('stationStatus').textContent=restored()?'RESTORED':state.power?'PARTIAL POWER':'OFFLINE';renderThreat();$('operatorName').textContent=state.operator;$('eventLine').textContent=state.message;$('objectiveText').textContent=restored()?state.overrideApplied?'Set the four launch ports and use the manual launch relay.':'Return to the shuttle bay and fit the mechanical override key to the shuttle cradle.':state.armed?'Run the defense encounter to protect the shuttle corridor.':state.iff?'Arm the defense grid.':state.sensors?'Verify the sensor contacts and prepare the defense grid.':!state.badge?'Select a marker in the camera feed to inspect it with Bucket.':'Search station records and restore the drone-accessible systems.';renderChecklist();renderInventory();}
+function render(){tick();if(!state.started||state.ended)return;const index=Math.max(0,rooms.findIndex(room=>room.id===state.room&&roomAvailable(room)));const current=rooms[index];state.room=current.id;$('defenseQuickAccess').hidden=current.id!=='defense';$('roomDeck').textContent=current.deck.split(' / ')[0];$('roomName').textContent=current.name;$('roomDescription').textContent=current.description;$('roomIndex').textContent=`${String(index+1).padStart(2,'0')} / ${String(rooms.length).padStart(2,'0')}`;$('room').className=`room room-${current.id}`;$('room').setAttribute('aria-label',current.name);renderCamera(current);renderRoute(index);$('hotspots').innerHTML=current.objects.map(renderHotspot).join('');$('stationStatus').textContent=restored()?'RESTORED':state.power?'PARTIAL POWER':'OFFLINE';renderThreat();$('operatorName').textContent=state.operator;$('eventLine').textContent=state.message;$('objectiveText').textContent=restored()?state.overrideApplied?'Set the four launch ports and use the manual launch relay.':'Return to the shuttle bay and fit the mechanical override key to the shuttle cradle.':state.armed?'Run the defense encounter to protect the shuttle corridor.':state.iff?'Arm the defense grid.':state.sensors?'Verify the sensor contacts and prepare the defense grid.':!state.badge?'Select a marker in the camera feed to inspect it with Bucket.':'Search station records and restore the drone-accessible systems.';renderChecklist();renderInventory();}
 function renderRoute(index){
   const exits=cameraExits[rooms[index].id];
   for(const side of ['left','right']){
@@ -559,6 +613,7 @@ function startCameraSnow(reducedMotion,canvasId='cameraSnow'){
   DeadboltAudio.cameraStatic(true);
   const canvas=$(canvasId);
   const green=canvas.dataset.tint==='green';
+  const soft=canvas.dataset.tint==='soft';
   const context=canvas.getContext('2d',{alpha:false});
   if(!context)return;
   const {width,height}=canvas;
@@ -575,7 +630,7 @@ function startCameraSnow(reducedMotion,canvasId='cameraSnow'){
         const bias=tracking<2?58:tracking<7?-38:(Math.random()-.5)*38;
         for(let x=0;x<width;x++,i+=4){
           const noise=Math.random()*255;
-          const value=reducedMotion?31+noise*.36:noise+bias;
+          const value=soft?57+noise*.22+bias*.12:reducedMotion?31+noise*.36:noise+bias;
           pixels[i]=green?value*.42:value;
           pixels[i+1]=green?value:value+3;
           pixels[i+2]=green?value*.57:value;
@@ -1181,7 +1236,7 @@ function retryBattle(){
   if(state.battle?.status!=='failed'||state.ended)return;
   state.retries++;
   state.deadline-=2*60*1000;
-  if(state.deadline<=Date.now()){finish(false);return;}
+  if(state.deadline<=Date.now()){tick();return;}
   startBattle();
 }
 function returnFromBattle(){
@@ -1434,7 +1489,7 @@ $('openEvidence').addEventListener('click',()=>openInventory('clue'));
 $('missionStatusBtn').addEventListener('click',()=>{
   if(!state.started||state.ended)return;
   setPanel('R-7 “BUCKET” / FIELD LOG','Mission status',
-    '<div class="checklist status-checklist"><ul id="statusChecklist" aria-label="Restoration checklist"></ul></div>','status');
+    '<dl class="compact-status-summary"><div><dt>Station status</dt><dd id="statusPower"></dd></div><div><dt>External threat</dt><dd id="statusThreat"></dd></div><div><dt>Drone operator</dt><dd id="statusOperator"></dd></div></dl><div class="checklist status-checklist"><ul id="statusChecklist" aria-label="Restoration checklist"></ul></div>','status');
   renderChecklist();
   $('panelTitle').focus?.();
 });

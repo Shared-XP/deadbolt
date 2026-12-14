@@ -6,7 +6,7 @@ const DeadboltPreload=(()=>{
     'shuttle-bay-model-clamps-free.webp','shuttle-bay-model-launch-ready.webp',
     'station-props.webp','operations-sensors.webp','operations-comms.webp','operations-route-clear.webp',
     'defense-armed.webp','defense-route-clear.webp','ufn-shuttle-departure.webp',
-    'ufn-shuttle-escape.webp','ending-signal-lost.webp','deadbolt-perimeter.webp',
+    'ufn-shuttle-escape.webp','ending-signal-lost.webp','deadbolt-perimeter.webp','deadbolt-orbital-wide.webp',
     ...['ufn-attack-drone','scout-fleet','raider-fleet','bomber-fleet','decoy-fleet'].map(name=>`ships/${name}.webp`),
     ...['paper','sticky','official','metal'].map(name=>`documents/${name}.webp`),
     ...['inspect','badge','cell','lens','key'].map(name=>`cursors/${name}.png`),
