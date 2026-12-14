@@ -1,7 +1,6 @@
 const LIMIT_MS = 60 * 60 * 1000;
 const EMERGENCY_MS = 120_000;
 const HINT_COST_MS = 60_000;
-let nextAlarmAt=0;
 const $ = id => document.getElementById(id);
 const panel = $('panel');
 
@@ -76,7 +75,6 @@ function show(screen){
   if(screen!=='game'&&screen!=='battle'){
     $('emergencyLights').hidden=true;
     $('panelCountdown').hidden=true;
-    nextAlarmAt=0;
   }
   for(const id of ['intro','preamble','briefing','game','battle','timeoutScene','ending'])$(id).classList.toggle('hidden',id!==screen);
   $('restartBtn').hidden=screen!=='game'&&screen!=='battle';
@@ -265,10 +263,7 @@ function tick(){
   if(left===0){expireMission();return;}
   $('emergencyLights').hidden=left>EMERGENCY_MS;
   $('panelCountdown').hidden=left>EMERGENCY_MS;
-  if(left<=EMERGENCY_MS&&left>1_600&&!document.hidden&&!DeadboltAudio.isMuted()&&now>=nextAlarmAt){
-    nextAlarmAt=now+4_000;
-    DeadboltAudio.cue('selfDestructSiren');
-  }
+  DeadboltAudio.emergency(left<=EMERGENCY_MS?left:0);
 }
 
 function expireMission(){

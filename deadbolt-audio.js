@@ -4,6 +4,7 @@ const DeadboltAudio=(()=>{
   let muted=localStorage.getItem(key)==='1';
   let context,master,noiseBuffer,radio,music,ambience,cameraNoise;
   let scene='intro';
+  let alarm,alarmStage=0,alarmPriming=false,alarmPrimed=false,backgrounded=false;
   let radioResumable=false;
   const voices={
     storyOpen:[{from:112,to:44,duration:1.39,gain:.24,type:'triangle'},{noise:true,frequency:450,duration:.61,gain:.16,low:true}],
@@ -21,10 +22,6 @@ const DeadboltAudio=(()=>{
     fire:[{from:1240,to:185,duration:.13,gain:.17,type:'sawtooth'},{noise:true,frequency:2800,duration:.065,gain:.13}],
     hostile:[{from:515,to:205,duration:.18,gain:.075,type:'triangle'}],
     explosion:[{from:105,to:24,duration:.54,gain:.23},{noise:true,frequency:610,duration:.51,gain:.27,low:true}],
-    selfDestructSiren:[
-      {from:360,to:760,duration:.67,gain:.12,type:'triangle'},
-      {from:760,to:335,duration:.73,gain:.11,delay:.58,type:'triangle'}
-    ],
     selfDestructBlast:[
       {from:96,to:32,duration:.91,gain:.28,type:'triangle'},
       {noise:true,frequency:630,duration:.9,gain:.26,low:true}
@@ -35,6 +32,7 @@ const DeadboltAudio=(()=>{
   };
   function unlock(){
     if(muted)return;
+    primeAlarm();
     playAmbience();
     const AudioContext=globalThis.AudioContext||globalThis.webkitAudioContext;
     if(!AudioContext)return;
@@ -121,6 +119,40 @@ const DeadboltAudio=(()=>{
     media.loop=loop;
     return media;
   }
+  const alarmMix=[null,[.18,1],[.23,1.18],[.28,1.42]];
+  function alarmTrack(){
+    return alarm??=track('deadbolt-evacuation-alarm.mp3',.18,true);
+  }
+  function primeAlarm(){
+    if(alarmPrimed||alarmPriming||!globalThis.navigator?.userActivation?.isActive)return;
+    const media=alarmTrack();
+    alarmPriming=true;
+    media.muted=true;
+    media.play().then(()=>{alarmPrimed=true;}).catch(()=>{}).finally(()=>{
+      stop(media);
+      media.muted=muted;
+      alarmPriming=false;
+      syncAlarm();
+    });
+  }
+  function syncAlarm(){
+    if(alarmPriming)return;
+    const mix=alarmMix[alarmStage];
+    if(!mix||muted||backgrounded||document.hidden){
+      stop(alarm,!mix);
+      return;
+    }
+    const media=alarmTrack();
+    media.muted=false;
+    [media.volume,media.playbackRate]=mix;
+    if(media.paused)media.play().then(()=>{alarmPrimed=true;}).catch(()=>{});
+  }
+  function emergency(left){
+    const stage=left<=0?0:left<=15_000?3:left<=60_000?2:1;
+    if(stage===alarmStage)return;
+    alarmStage=stage;
+    syncAlarm();
+  }
   function briefing(){
     unlock();
     if(muted||scene!=='briefing')return;
@@ -172,6 +204,8 @@ const DeadboltAudio=(()=>{
   }
   function screen(next){
     scene=next;
+    if(next!=='game'&&next!=='battle')alarmStage=0;
+    syncAlarm();
     if(next!=='briefing'){
       radioResumable=false;
       stop(radio);
@@ -199,9 +233,12 @@ const DeadboltAudio=(()=>{
       if(scene==='battle'&&battleActive)battlefield();
       cue('connect');
     }
+    syncAlarm();
     return muted;
   }
   function background(hidden,battleActive){
+    backgrounded=hidden;
+    syncAlarm();
     if(hidden){
       cameraStatic(false);
       stop(music,false);
@@ -213,5 +250,5 @@ const DeadboltAudio=(()=>{
       resumeBriefing();
     }
   }
-  return {unlock,cue,cameraStatic,screen,briefing,primeBriefing,prepareBattle,prepareMission,battlefield,battleEnded,toggle,background,isMuted:()=>muted};
+  return {unlock,cue,cameraStatic,screen,briefing,primeBriefing,prepareBattle,prepareMission,battlefield,battleEnded,toggle,background,emergency,isMuted:()=>muted};
 })();
