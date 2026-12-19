@@ -159,7 +159,30 @@ function openInventory(kind='cargo',focusTab=false){
   $(focusTab?(kind==='clue'?'clueTab':'cargoTab'):'panelTitle').focus?.();
 }
 function start(){const name=$('callsign').value.trim().slice(0,18)||'UFN-OPERATOR';state=blankState();latestRecovery='';clearPickup();state.operator=name;state.started=true;state.startedAt=Date.now();state.deadline=state.startedAt+LIMIT_MS;recordCheckpoints();show('game');DeadboltAudio.cue('connect');render();}
-function restart(){if(state.started&&!state.ended&&!confirm('Restart the mission and clear all drone progress?'))return;state=blankState();latestRecovery='';clearPickup();recordCheckpoints();if(panel.open)panel.close();show('intro');}
+const restartDialog = document.createElement('dialog');
+restartDialog.id = 'restartConfirm';
+restartDialog.setAttribute('aria-labelledby','restartConfirmTitle');
+restartDialog.setAttribute('aria-describedby','restartConfirmCopy');
+restartDialog.innerHTML = '<div class="panel-head"><div><span class="eyebrow gold">MISSION CONTROL</span><h2 id="restartConfirmTitle">Restart mission?</h2></div></div><div class="panel-body"><p id="restartConfirmCopy">Your current mission progress will be cleared.</p><button type="button" id="keepMission" class="small-action" autofocus>Keep playing</button><button type="button" id="confirmRestart">Restart mission</button></div>';
+document.body.append(restartDialog);
+$('restartBtn').setAttribute('aria-haspopup','dialog');
+$('restartBtn').setAttribute('aria-controls','restartConfirm');
+$('keepMission').addEventListener('click',()=>restartDialog.close());
+$('confirmRestart').addEventListener('click',resetMission);
+function restart(){
+  if(state.started&&!state.ended){
+    if(!restartDialog.open)restartDialog.showModal();
+    return;
+  }
+  resetMission();
+}
+function resetMission(){
+  if(restartDialog.open)restartDialog.close();
+  state=blankState();latestRecovery='';clearPickup();recordCheckpoints();
+  if(panel.open)panel.close();
+  show('intro');
+  $('openBriefing').focus();
+}
 function elapsedLabel(ms){
   const seconds=Math.max(0,Math.floor(ms/1000));
   return `${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')}`;
@@ -1535,7 +1558,7 @@ $('shareMyResult').addEventListener('click',async()=>{
 $('restartBtn').addEventListener('click',restart);$('endingRestart').addEventListener('click',restart);$('closePanel').addEventListener('click',()=>panel.close());$('hintBtn').addEventListener('click',()=>hint());
 $('leftRoom').addEventListener('click',()=>moveFromCamera('left'));$('rightRoom').addEventListener('click',()=>moveFromCamera('right'));$('battleRetry').addEventListener('click',retryBattle);$('battleReturn').addEventListener('click',returnFromBattle);
 document.addEventListener('keydown',event=>{
-  if(orientationBlocked()||panel.open||event.altKey||event.ctrlKey||event.metaKey)return;
+  if(orientationBlocked()||panel.open||restartDialog.open||event.altKey||event.ctrlKey||event.metaKey)return;
   DeadboltAudio.unlock();
   const key=event.key.toLowerCase();
   if(state.battle?.status==='active'){
